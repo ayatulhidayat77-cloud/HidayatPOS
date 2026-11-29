@@ -1814,6 +1814,10 @@
                   <i class="fa-solid fa-object-group w-4 text-center text-purple-600"></i>
                   <span>Gabung Varian Barang</span>
                 </button>
+                <button type="button" id="btnOpenMergedVariantCleanup" onclick="closeProdUtilityDropdown(); openMergeVariantsModal('cleanup')" title="Deteksi & hapus barang satuan sisa yang variannya sudah digabungkan ke item induk" class="w-full text-left px-3 py-2 hover:bg-rose-50 text-xs font-bold text-rose-800 flex items-center justify-between gap-2 transition">
+                  <span class="flex items-center gap-2.5"><i class="fa-solid fa-broom w-4 text-center text-rose-600"></i><span>Hapus Sisa Varian Digabung</span></span>
+                  <span id="btnMergedVariantCleanupBadge" class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black leading-none">0</span>
+                </button>
                 <button type="button" onclick="closeProdUtilityDropdown(); deduplicateProductsInIndexedDB(true)" title="Gabungkan otomatis barang dobel dengan mempertahankan data terlengkap" class="w-full text-left px-3 py-2 hover:bg-indigo-50 text-xs font-bold text-indigo-800 flex items-center gap-2.5 transition">
                   <i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-indigo-600"></i>
                   <span>Rapikan Barang Dobel</span>
@@ -4148,6 +4152,11 @@
             <i class="fa-solid fa-list-check"></i>
             <span>Pilih Manual Barang</span>
           </button>
+          <button type="button" id="mvTabCleanupBtn" onclick="switchMergeVariantTab('cleanup')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Sisa Sudah Digabung</span>
+            <span id="mvMergedCleanupCount" class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black">0</span>
+          </button>
         </div>
         <div class="flex items-center gap-2 text-xs">
           <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 font-extrabold">
@@ -4194,6 +4203,25 @@
               </label>
             </div>
             <div id="mvManualProductList" class="border border-slate-200 rounded-2xl divide-y divide-slate-100 max-h-[48vh] overflow-y-auto bg-white">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Tab Cleanup Sisa Barang Sudah Digabung Variannya -->
+          <div id="mvCleanupPane" class="hidden space-y-2.5">
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-[11px] text-rose-900 leading-relaxed flex flex-col gap-2">
+              <div>
+                <b>Pembersih Sisa Varian:</b> Menampilkan barang satuan yang barcode/variannya <b>sudah masuk</b> ke dalam item induk gabungan. Menghapus sisa ini tidak akan menghapus barcode di item induknya.
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="mvCleanupSummaryText" class="text-[11px] font-extrabold text-rose-800">0 item sisa terdeteksi</span>
+                <button type="button" id="mvExecuteCleanupBtn" onclick="executeCleanupMergedVariantsFromModal()" disabled class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs transition">
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>Hapus Semua Sisa Varian</span>
+                </button>
+              </div>
+            </div>
+            <div id="mvCleanupItemsList" class="space-y-2 max-h-[48vh] overflow-y-auto pr-1">
               <!-- Populated by JS -->
             </div>
           </div>
@@ -5438,6 +5466,7 @@
             <option value="expiring_soon">Mendekati Kedaluwarsa (&lt;= 30 Hari)</option>
             <option value="no_expiry">Tanpa Tanggal Kedaluwarsa</option>
             <option value="loss_issue">Produk Penyebab Kerugian (Harga &lt; HPP / Salah Satuan)</option>
+            <option value="already_merged_variant">Barang yang Sudah Digabungkan Variannya</option>
           </select>
         </div>
 
@@ -7375,6 +7404,13 @@
       startRealtimeClock();
       loadPrayerTimes();
       await updateExpiryNotifications();
+
+      // Otomatis bersihkan item sisa yang variannya sudah digabungkan ke item induk
+      try {
+        if (typeof cleanupMergedVariantProducts === 'function') {
+          await cleanupMergedVariantProducts(false, false);
+        }
+      } catch (e) {}
 
       // Pre-warm cache produk & indeks barcode O(1) agar scan pertama langsung instan tanpa lag
       try { await getProductsCached(true); } catch (e) {}
@@ -12888,6 +12924,12 @@
       } else if (cond === 'loss_issue') {
         items = products.filter(p => typeof analyzeProductLossIssues === 'function' && analyzeProductLossIssues(p).issues.length > 0);
         label = 'Kondisi: Produk Penyebab Kerugian (Audit Harga & Satuan)';
+      } else if (cond === 'already_merged_variant') {
+        const mergedMatches = typeof findStandaloneProductsAlreadyMergedAsVariants === 'function'
+          ? findStandaloneProductsAlreadyMergedAsVariants(products)
+          : [];
+        items = mergedMatches.map(m => m.product);
+        label = 'Kondisi: Barang Sisa yang Sudah Digabungkan Variannya';
       } else {
         items = products.filter(p => !p.expiredDate || String(p.expiredDate).trim() === '');
         label = 'Kondisi: Tanpa Tanggal Kedaluwarsa';
@@ -16547,6 +16589,13 @@ function mergeTwoProductRecords(localProd, incomingProd) {
  */
 async function deduplicateProductsInIndexedDB(showFeedback = false) {
   if (!db) return { removed: 0, merged: 0, total: 0 };
+  let removedMergedVariantsCount = 0;
+  try {
+    if (typeof cleanupMergedVariantProducts === 'function') {
+      const varCleanRes = await cleanupMergedVariantProducts(false, false);
+      removedMergedVariantsCount = varCleanRes?.removed || 0;
+    }
+  } catch (e) {}
   const allProducts = await getAll('products', true);
   if (!allProducts || allProducts.length <= 1) {
     if (showFeedback) {
@@ -16624,18 +16673,22 @@ async function deduplicateProductsInIndexedDB(showFeedback = false) {
   if (removedCount > 0) {
     await renderAll();
   }
+  const totalRemoved = removedCount + removedMergedVariantsCount;
   if (showFeedback) {
-    if (removedCount > 0) {
+    if (totalRemoved > 0) {
+      const parts = [];
+      if (removedMergedVariantsCount > 0) parts.push(`${removedMergedVariantsCount} item sisa yang sudah digabungkan variannya dihapus`);
+      if (removedCount > 0) parts.push(`${mergedGroupsCount} kelompok barang dobel digabung (${removedCount} item tidak lengkap dihapus)`);
       showCustomAlert(
-        'Barang Dobel Berhasil Dirapikan!',
-        `Ditemukan dan digabungkan ${mergedGroupsCount} kelompok barang dobel (${removedCount} item tidak lengkap dihapus & digantikan data lengkap). Total barang rapi sekarang: ${finalProducts.length} produk.`,
+        'Data Barang Berhasil Dirapikan!',
+        `${parts.join(' • ')}. Total barang rapi sekarang: ${finalProducts.length} produk.`,
         'warning'
       );
     } else {
-      showCustomAlert('Data Barang Sudah Rapi', `Seluruh ${finalProducts.length} produk sudah unik dan tidak ada yang bertumpuk/dobel.`, 'warning');
+      showCustomAlert('Data Barang Sudah Rapi', `Seluruh ${finalProducts.length} produk sudah unik dan tidak ada sisa varian atau barang dobel.`, 'warning');
     }
   }
-  return { removed: removedCount, merged: mergedGroupsCount, total: finalProducts.length };
+  return { removed: totalRemoved, merged: mergedGroupsCount, removedMergedVariants: removedMergedVariantsCount, total: finalProducts.length };
 }
 
 /**
@@ -21849,6 +21902,15 @@ function updateProductAlertBadges(products) {
       ? 'px-1.5 py-0.5 rounded-full bg-amber-300 text-rose-950 text-[10px] font-black leading-none animate-pulse'
       : 'px-1.5 py-0.5 rounded-full bg-white text-rose-700 text-[10px] font-black leading-none';
   }
+  const mergedVarBadge = document.getElementById('btnMergedVariantCleanupBadge');
+  if (mergedVarBadge && typeof findStandaloneProductsAlreadyMergedAsVariants === 'function') {
+    const mergedLeftovers = findStandaloneProductsAlreadyMergedAsVariants(list);
+    const mCount = mergedLeftovers.length;
+    mergedVarBadge.innerText = String(mCount);
+    mergedVarBadge.className = mCount > 0
+      ? 'px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black leading-none animate-pulse'
+      : 'px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black leading-none';
+  }
 }
 
 async function openLowStockSettingModal() {
@@ -25760,7 +25822,264 @@ document.addEventListener('click', (ev) => {
       return groups;
     }
 
-    async function openMergeVariantsModal() {
+    let _mvMergedLeftovers = [];
+
+    function _getProductAllNormalizedSkus(p) {
+      const set = new Set();
+      if (!p) return set;
+      const add = (val) => {
+        const s = typeof normalizeSkuKey === 'function' ? normalizeSkuKey(val) : String(val || '').trim().toLowerCase();
+        if (s) set.add(s);
+      };
+      add(p.sku);
+      add(p.unit2Sku);
+      add(p.unit3Sku);
+      if (Array.isArray(p.extraUnits)) {
+        p.extraUnits.forEach(eu => { if (eu && eu.sku) add(eu.sku); });
+      }
+      return set;
+    }
+
+    function _getParentVariantNormalizedSkus(parent) {
+      const set = new Set();
+      const vars = getProductVariants(parent);
+      const add = (val) => {
+        const s = typeof normalizeSkuKey === 'function' ? normalizeSkuKey(val) : String(val || '').trim().toLowerCase();
+        if (s) set.add(s);
+      };
+      vars.forEach(v => {
+        add(v.sku);
+        add(v.unit2Sku);
+        add(v.unit3Sku);
+        if (Array.isArray(v.extraSkus)) v.extraSkus.forEach(add);
+      });
+      return set;
+    }
+
+    function _getParentVariantNameKeys(parent) {
+      const set = new Set();
+      const vars = getProductVariants(parent);
+      const norm = (s) => (typeof normalizeProductNameKey === 'function' ? normalizeProductNameKey(s) : String(s || '').trim().toLowerCase().replace(/\s+/g, ' '));
+      const baseName = String(parent?.name || '').replace(/\s*\(\s*all\s+varian\s*\)\s*$/i, '').trim();
+      const baseNorm = norm(baseName);
+      vars.forEach(v => {
+        const vn = norm(v.name);
+        if (!vn) return;
+        if (vn.split(' ').length >= 2) set.add(vn);
+        if (baseNorm && vn !== baseNorm) {
+          set.add(norm(baseNorm + ' ' + vn));
+        }
+      });
+      return set;
+    }
+
+    function _outranksAsMergedParent(parent, child) {
+      const pVars = getProductVariants(parent).length;
+      const cVars = getProductVariants(child).length;
+      if (pVars !== cVars) return pVars > cVars;
+      const pScore = typeof computeProductCompletenessScore === 'function' ? computeProductCompletenessScore(parent) : 0;
+      const cScore = typeof computeProductCompletenessScore === 'function' ? computeProductCompletenessScore(child) : 0;
+      if (pScore !== cScore) return pScore > cScore;
+      const pTs = typeof getProductUpdatedTimestamp === 'function' ? getProductUpdatedTimestamp(parent) : 0;
+      const cTs = typeof getProductUpdatedTimestamp === 'function' ? getProductUpdatedTimestamp(child) : 0;
+      if (pTs !== cTs) return pTs > cTs;
+      return Number(parent.id || 0) < Number(child.id || 0);
+    }
+
+    /**
+     * Mendeteksi barang satuan sisa yang SKU/barcode atau variannya sudah tergabung di dalam item induk lain.
+     */
+    function findStandaloneProductsAlreadyMergedAsVariants(products) {
+      const list = Array.isArray(products) ? products.filter(Boolean) : [];
+      const parents = list.filter(p => getProductVariants(p).length > 0);
+      if (parents.length === 0) return [];
+
+      const parentMeta = parents.map(p => ({
+        product: p,
+        variantSkus: _getParentVariantNormalizedSkus(p),
+        variantNameKeys: _getParentVariantNameKeys(p),
+        category: String(p.category || 'Umum').trim().toLowerCase(),
+        priceRetail: Math.round(parseFloat(p.priceRetail) || 0)
+      }));
+
+      const matches = [];
+      const normName = (s) => (typeof normalizeProductNameKey === 'function' ? normalizeProductNameKey(s) : String(s || '').trim().toLowerCase().replace(/\s+/g, ' '));
+
+      for (const child of list) {
+        const childSkus = _getProductAllNormalizedSkus(child);
+        const childVars = getProductVariants(child);
+        const childNameKey = normName(child.name);
+        const childCat = String(child.category || 'Umum').trim().toLowerCase();
+        const childPrice = Math.round(parseFloat(child.priceRetail) || 0);
+
+        let matchedParent = null;
+        let matchedBy = '';
+        let matchedSku = '';
+
+        for (const pm of parentMeta) {
+          if (pm.product.id === child.id) continue;
+          if (!_outranksAsMergedParent(pm.product, child)) continue;
+
+          // 1. Kecocokan tepat berdasarkan SKU / Barcode satuan yang tersimpan di variants[] induk
+          for (const s of childSkus) {
+            if (pm.variantSkus.has(s)) {
+              matchedParent = pm.product;
+              matchedBy = 'sku';
+              matchedSku = s;
+              break;
+            }
+          }
+          if (matchedParent) break;
+
+          // 2. Kecocokan berdasarkan nama varian penuh + kategori & harga sama (khusus item tanpa varian sendiri)
+          if (childVars.length === 0 && childNameKey && pm.variantNameKeys.has(childNameKey) && childCat === pm.category && childPrice === pm.priceRetail) {
+            matchedParent = pm.product;
+            matchedBy = 'name';
+            matchedSku = child.sku || '';
+            break;
+          }
+        }
+
+        if (matchedParent) {
+          matches.push({ product: child, parent: matchedParent, matchedBy, matchedSku });
+        }
+      }
+
+      // Pastikan item induk tidak ikut terhapus jika ada rantai bertingkat
+      const toDeleteIds = new Set(matches.map(m => m.product.id));
+      return matches.filter(m => !toDeleteIds.has(m.parent.id) || getProductVariants(m.product).length === 0);
+    }
+
+    /**
+     * Menghapus seluruh item barang satuan sisa yang variannya sudah tergabung di item induk.
+     */
+    async function cleanupMergedVariantProducts(showFeedback = true, askConfirm = false) {
+      if (!db) return { removed: 0, items: [] };
+      const allProducts = (await getAll('products', true)) || [];
+      const matches = findStandaloneProductsAlreadyMergedAsVariants(allProducts);
+      if (matches.length === 0) {
+        if (showFeedback) {
+          showCustomAlert('Sudah Bersih', 'Tidak ditemukan barang sisa yang variannya sudah digabungkan. Seluruh daftar produk sudah rapi.', 'warning');
+        }
+        return { removed: 0, items: [] };
+      }
+
+      if (askConfirm) {
+        const previewNames = matches.slice(0, 6).map(m => `• ${m.product.name} (${m.product.sku || '-'}) → sudah ada di "${m.parent.name}"`).join('\n');
+        const moreText = matches.length > 6 ? `\n...dan ${matches.length - 6} item lainnya.` : '';
+        const ok = await showConfirmModal(
+          `Hapus ${matches.length} barang sisa yang variannya sudah digabungkan?\n\n${previewNames}${moreText}\n\nSemua barcode varian tetap tersimpan aman di item induknya.`
+        );
+        if (!ok) return { removed: 0, items: [], cancelled: true };
+      }
+
+      let removed = 0;
+      for (const m of matches) {
+        const p = m.product;
+        if (!p || p.id === undefined) continue;
+        try {
+          if (typeof recordDeletedProductSkuTombstone === 'function') {
+            if (p.unit2Sku) try { recordDeletedProductSkuTombstone(p.unit2Sku); } catch (e) {}
+            if (p.unit3Sku) try { recordDeletedProductSkuTombstone(p.unit3Sku); } catch (e) {}
+          }
+          await deleteItem('products', p.id);
+          removed++;
+        } catch (err) {
+          console.error('Gagal menghapus sisa varian:', p.id, err);
+        }
+      }
+
+      if (removed > 0) {
+        if (typeof markLocalProductsSavedNow === 'function') markLocalProductsSavedNow();
+        if (showFeedback) {
+          await renderAll();
+          showCustomAlert(
+            'Sisa Varian Berhasil Dihapus!',
+            `${removed} barang satuan yang variannya sudah digabungkan telah dihapus permanen dari daftar produk. Semua barcode tetap aktif di item induknya.`,
+            'warning'
+          );
+        }
+      }
+      return { removed, items: matches };
+    }
+
+    function renderMergeVariantCleanupList() {
+      const listEl = document.getElementById('mvCleanupItemsList');
+      const countEl = document.getElementById('mvMergedCleanupCount');
+      const summaryEl = document.getElementById('mvCleanupSummaryText');
+      const btnEl = document.getElementById('mvExecuteCleanupBtn');
+
+      _mvMergedLeftovers = findStandaloneProductsAlreadyMergedAsVariants(_mvAllProducts);
+      const total = _mvMergedLeftovers.length;
+      if (countEl) countEl.textContent = String(total);
+      if (summaryEl) summaryEl.textContent = total > 0 ? `${total} barang sisa siap dihapus` : 'Tidak ada barang sisa';
+      if (btnEl) btnEl.disabled = total === 0;
+      if (!listEl) return;
+
+      if (total === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-4 bg-emerald-50/70 border border-dashed border-emerald-200 rounded-2xl">
+            <i class="fa-solid fa-circle-check text-2xl text-emerald-500 mb-2"></i>
+            <div class="text-xs font-extrabold text-emerald-800">Semua Barang Sudah Bersih!</div>
+            <p class="text-[11px] text-emerald-700 mt-1">Tidak ditemukan barang satuan sisa yang variannya sudah digabungkan ke item induk.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = _mvMergedLeftovers.map(m => `
+        <div class="border border-rose-200 bg-white rounded-2xl p-3 flex items-start justify-between gap-2 shadow-2xs">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(m.product.name)}</div>
+            <div class="text-[10.5px] text-slate-500 font-mono mt-0.5 truncate">
+              SKU: <b>${escapeHtml(m.product.sku || '-')}</b> • Stok: ${m.product.stock} ${escapeHtml(m.product.unit || 'Pcs')} • Rp ${(parseFloat(m.product.priceRetail) || 0).toLocaleString('id-ID')}
+            </div>
+            <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200 text-[10px] font-bold max-w-full truncate">
+              <i class="fa-solid fa-link text-[9px]"></i>
+              <span class="truncate">Sudah tergabung di: ${escapeHtml(m.parent.name)}</span>
+            </div>
+          </div>
+          <button type="button" onclick="deleteSingleMergedVariantLeftover(${m.product.id})" title="Hapus barang sisa ini" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-xl text-[11px] font-extrabold transition flex-shrink-0">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteSingleMergedVariantLeftover(prodId) {
+      const target = _mvMergedLeftovers.find(m => m.product.id === prodId);
+      if (!target) return;
+      if (typeof recordDeletedProductSkuTombstone === 'function') {
+        if (target.product.unit2Sku) try { recordDeletedProductSkuTombstone(target.product.unit2Sku); } catch (e) {}
+        if (target.product.unit3Sku) try { recordDeletedProductSkuTombstone(target.product.unit3Sku); } catch (e) {}
+      }
+      await deleteItem('products', prodId);
+      if (typeof markLocalProductsSavedNow === 'function') markLocalProductsSavedNow();
+      _mvAllProducts = (await getAll('products', true)) || [];
+      _mvAutoGroups = _detectAutoVariantGroups(_mvAllProducts);
+      const autoCountEl = document.getElementById('mvAutoGroupCount');
+      if (autoCountEl) autoCountEl.textContent = String(_mvAutoGroups.length);
+      renderMergeVariantAutoGroups();
+      renderMergeVariantManualList();
+      renderMergeVariantCleanupList();
+      renderMergeVariantPreview();
+      await renderAll();
+    }
+
+    async function executeCleanupMergedVariantsFromModal() {
+      const res = await cleanupMergedVariantProducts(true, true);
+      if (res && res.removed > 0) {
+        _mvAllProducts = (await getAll('products', true)) || [];
+        _mvAutoGroups = _detectAutoVariantGroups(_mvAllProducts);
+        const autoCountEl = document.getElementById('mvAutoGroupCount');
+        if (autoCountEl) autoCountEl.textContent = String(_mvAutoGroups.length);
+        renderMergeVariantAutoGroups();
+        renderMergeVariantManualList();
+        renderMergeVariantCleanupList();
+        renderMergeVariantPreview();
+      }
+    }
+
+    async function openMergeVariantsModal(initialTab = null) {
       _mvAllProducts = (await getAll('products', true)) || [];
       _mvSelectedIds = new Set();
       _mvVariantLabelOverrides = {};
@@ -25781,28 +26100,30 @@ document.addEventListener('click', (ev) => {
 
       renderMergeVariantAutoGroups();
       renderMergeVariantManualList();
+      renderMergeVariantCleanupList();
       renderMergeVariantPreview();
 
-      switchMergeVariantTab(_mvAutoGroups.length > 0 ? 'auto' : 'manual');
+      const targetTab = initialTab || (_mvMergedLeftovers.length > 0 ? 'cleanup' : (_mvAutoGroups.length > 0 ? 'auto' : 'manual'));
+      switchMergeVariantTab(targetTab);
       openModal('mergeVariantsModal');
     }
 
     function switchMergeVariantTab(tab) {
       const isAuto = tab === 'auto';
+      const isManual = tab === 'manual';
+      const isCleanup = tab === 'cleanup';
       document.getElementById('mvAutoPane')?.classList.toggle('hidden', !isAuto);
-      document.getElementById('mvManualPane')?.classList.toggle('hidden', isAuto);
+      document.getElementById('mvManualPane')?.classList.toggle('hidden', !isManual);
+      document.getElementById('mvCleanupPane')?.classList.toggle('hidden', !isCleanup);
       const autoBtn = document.getElementById('mvTabAutoBtn');
       const manBtn = document.getElementById('mvTabManualBtn');
-      if (autoBtn) {
-        autoBtn.className = isAuto
-          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-purple-700 shadow-xs transition flex items-center gap-1.5'
-          : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
-      }
-      if (manBtn) {
-        manBtn.className = !isAuto
-          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-purple-700 shadow-xs transition flex items-center gap-1.5'
-          : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
-      }
+      const cleanBtn = document.getElementById('mvTabCleanupBtn');
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-purple-700 shadow-xs transition flex items-center gap-1.5';
+      const activeCleanCls = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-rose-700 shadow-xs transition flex items-center gap-1.5';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+      if (autoBtn) autoBtn.className = isAuto ? activeCls : idleCls;
+      if (manBtn) manBtn.className = isManual ? activeCls : idleCls;
+      if (cleanBtn) cleanBtn.className = isCleanup ? activeCleanCls : idleCls;
     }
 
     function renderMergeVariantAutoGroups() {
@@ -26144,8 +26465,13 @@ document.addEventListener('click', (ev) => {
       try {
         await putItem('products', updatedMaster);
         for (const p of others) {
+          if (typeof recordDeletedProductSkuTombstone === 'function') {
+            if (p.unit2Sku) try { recordDeletedProductSkuTombstone(p.unit2Sku); } catch (e) {}
+            if (p.unit3Sku) try { recordDeletedProductSkuTombstone(p.unit3Sku); } catch (e) {}
+          }
           await deleteItem('products', p.id);
         }
+        try { await cleanupMergedVariantProducts(false, false); } catch (e) {}
         if (typeof markLocalProductsSavedNow === 'function') markLocalProductsSavedNow();
         closeModal('mergeVariantsModal');
         await renderAll();
