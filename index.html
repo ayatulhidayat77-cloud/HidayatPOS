@@ -3179,7 +3179,7 @@
                 <span id="idSyncCardStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">Memeriksa Sidik Jari Data...</span>
               </div>
               <p class="text-[11px] text-slate-600 mt-1">
-                Menyamakan <b>seluruh data</b> (Produk, Stok, Harga, Transaksi, Pelanggan, Supplier, Pembelian, Kasbon &amp; Pengaturan — termasuk data yang dihapus) agar <b>100% sama persis</b> di semua HP/Laptop/PC dengan <b>Kode Sinkronisasi Toko</b> yang sama.
+                <b>Otomatis memilih acuan data terlengkap:</b> Perangkat dengan <b>Data Barang Terbanyak</b> dan <b>Nilai Riwayat/Laporan Transaksi Terbesar</b> otomatis dijadikan sumber utama (anti-timpa oleh perangkat kosong/lebih sedikit).
               </p>
             </div>
             <div class="flex items-center gap-2 flex-wrap flex-shrink-0">
@@ -3220,6 +3220,16 @@
               <div id="idSyncCardRemoteFp" class="text-sm font-mono font-black text-indigo-950 mt-1">Belum Terdeteksi</div>
               <div id="idSyncCardRemoteSummary" class="text-[10px] text-slate-600 mt-1">Klik "Jadikan Sumber Utama" di perangkat referensi.</div>
             </div>
+          </div>
+
+          <div class="bg-white/90 border border-emerald-200 rounded-xl px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-black text-[10px] flex-shrink-0">ACUAN OTOMATIS</span>
+              <span id="idSyncCardAuthorityText" class="font-bold text-slate-700 truncate">Menilai Data Barang Terbanyak &amp; Nilai Transaksi Terbesar...</span>
+            </div>
+            <button type="button" onclick="runSmartMaxAutoSyncNow(true)" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[10px] font-extrabold flex items-center gap-1 flex-shrink-0 self-start sm:self-center">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Samakan Otomatis Sekarang
+            </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-0.5">
@@ -5301,19 +5311,40 @@
           </button>
         </div>
 
-        <!-- Pengaturan Auto-Samakan & Undo -->
+        <!-- Pengaturan Auto-Samakan Acuan Terbanyak / Terbesar & Undo -->
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="chkIdSyncAutoMirrorModal" checked onchange="toggleIdenticalSyncSetting('autoMirror', this.checked)" class="w-4 h-4 accent-emerald-600 rounded">
-              <span class="text-xs font-extrabold text-emerald-950">Auto-Samakan Real-Time (Setiap tambah/edit/hapus otomatis tersinkron)</span>
-            </label>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-emerald-200/70">
+            <div>
+              <div class="text-xs font-black text-emerald-950 flex items-center gap-1.5">
+                <i class="fa-solid fa-trophy text-amber-500"></i>
+                <span>Aturan Acuan Otomatis (Anti-Timpa Data Lebih Sedikit)</span>
+              </div>
+              <div id="idSyncModalAuthoritySummary" class="text-[10px] font-bold text-emerald-800 mt-0.5">Otomatis memilih Data Barang Terbanyak &amp; Nilai Transaksi Terbesar.</div>
+            </div>
+            <button type="button" onclick="runSmartMaxAutoSyncNow(true)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 flex-shrink-0 shadow-xs">
+              <i class="fa-solid fa-bolt"></i> Samakan Acuan Terbanyak
+            </button>
           </div>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="chkIdSyncAutoPullModal" onchange="toggleIdenticalSyncSetting('autoPullOnConnect', this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
-              <span class="text-xs font-bold text-slate-700">Otomatis samakan dari Sumber Utama saat aplikasi dibuka (jika ada versi lebih baru)</span>
-            </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Mode Penentuan Acuan</label>
+              <select id="idSyncAutoMasterRuleSelect" onchange="changeIdenticalAutoMasterRule(this.value)" class="w-full px-2.5 py-1.5 bg-white border border-emerald-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+                <option value="smart_max">Otomatis: Produk Terbanyak &amp; Nilai Trx Terbesar</option>
+                <option value="products_max">Prioritas: Jumlah Data Barang Terbanyak</option>
+                <option value="trx_value_max">Prioritas: Total Nilai Transaksi Terbesar (Rp)</option>
+              </select>
+            </div>
+            <div class="flex flex-col justify-center space-y-1.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="chkIdSyncSmartMaxAutoModal" checked onchange="toggleIdenticalSyncSetting('autoSmartMax', this.checked)" class="w-4 h-4 accent-emerald-600 rounded">
+                <span class="text-xs font-extrabold text-emerald-950">Aktifkan Auto-Sync Acuan Terbanyak/Terbesar</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="chkIdSyncAutoMirrorModal" checked onchange="toggleIdenticalSyncSetting('autoMirror', this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
+                <span class="text-[11px] font-bold text-slate-700">Auto-Sync Real-Time saat tambah/edit/hapus</span>
+              </label>
+              <input type="checkbox" id="chkIdSyncAutoPullModal" checked onchange="toggleIdenticalSyncSetting('autoPullOnConnect', this.checked)" class="hidden">
+            </div>
           </div>
           <div id="idSyncUndoRow" class="hidden pt-2 border-t border-emerald-200/80 flex items-center justify-between gap-2">
             <span id="idSyncUndoInfoText" class="text-[11px] font-bold text-amber-900">Backup sebelum mirror terakhir tersedia.</span>
@@ -23416,12 +23447,15 @@ const IDENTICAL_SYNC_STORE_LABELS = {
 
 let identicalSyncState = {
   autoMirror: true,
-  autoPullOnConnect: false,
+  autoPullOnConnect: true,
+  autoSmartMax: true,
+  autoMasterRule: 'smart_max', // 'smart_max' | 'products_max' | 'trx_value_max'
   localMirrorRev: 0,
   lastMirrorAt: null,
   lastMirrorBy: '',
   lastFingerprint: '',
-  lastCounts: {}
+  lastCounts: {},
+  lastMetrics: { productCount: 0, trxCount: 0, trxTotalValue: 0 }
 };
 
 let identicalRemoteMirrorMeta = null; // Latest meta from Cloud Retained MQTT or Peer
@@ -23520,14 +23554,27 @@ async function computeSnapshotFingerprint(snapshotObj) {
     });
     canonicalPayload[sName] = normArr;
   }
+  const trxArr = Array.isArray(snapshotObj && snapshotObj.transactions) ? snapshotObj.transactions : [];
+  let trxTotalValue = 0;
+  for (let i = 0; i < trxArr.length; i++) {
+    const t = trxArr[i];
+    if (!t || t.voided || t.status === 'void') continue;
+    const val = Number(t.total ?? t.grandTotal ?? t.finalTotal ?? 0);
+    if (Number.isFinite(val) && val > 0) trxTotalValue += val;
+  }
+  const metrics = {
+    productCount: Number(counts.products || 0),
+    trxCount: trxArr.length,
+    trxTotalValue: Math.round(trxTotalValue)
+  };
   const serialized = JSON.stringify(canonicalPayload);
   const fullHash = await computeSha256UpperHex(serialized);
   const shortFp = fullHash.slice(0, 10);
-  return { fingerprint: shortFp, fullHash, counts };
+  return { fingerprint: shortFp, fullHash, counts, metrics };
 }
 
 async function computeLocalDatabaseFingerprint() {
-  if (!db) return { fingerprint: '', fullHash: '', counts: {} };
+  if (!db) return { fingerprint: '', fullHash: '', counts: {}, metrics: { productCount: 0, trxCount: 0, trxTotalValue: 0 } };
   const snap = {};
   for (const sName of IDENTICAL_SYNC_STORES) {
     try {
@@ -23539,37 +23586,105 @@ async function computeLocalDatabaseFingerprint() {
   const res = await computeSnapshotFingerprint(snap);
   identicalSyncState.lastFingerprint = res.fingerprint;
   identicalSyncState.lastCounts = res.counts;
+  identicalSyncState.lastMetrics = res.metrics;
   saveIdenticalSyncState();
   return res;
 }
 
+function getMetricsFromSource(src) {
+  if (!src) return { productCount: 0, trxCount: 0, trxTotalValue: 0 };
+  const m = src.metrics || {};
+  const c = src.counts || {};
+  return {
+    productCount: Number(m.productCount ?? c.products ?? 0),
+    trxCount: Number(m.trxCount ?? c.transactions ?? 0),
+    trxTotalValue: Number(m.trxTotalValue ?? 0)
+  };
+}
+
+function evaluateMirrorAuthority(localM, remoteM, rule = 'smart_max') {
+  const lp = Number(localM.productCount || 0);
+  const rp = Number(remoteM.productCount || 0);
+  const lv = Number(localM.trxTotalValue || 0);
+  const rv = Number(remoteM.trxTotalValue || 0);
+  const lt = Number(localM.trxCount || 0);
+  const rt = Number(remoteM.trxCount || 0);
+
+  if (rule === 'products_max') {
+    if (rp > lp) return 'remote';
+    if (lp > rp) return 'local';
+    if (rv > lv) return 'remote';
+    if (lv > rv) return 'local';
+    if (rt > lt) return 'remote';
+    if (lt > rt) return 'local';
+    return 'tie';
+  }
+  if (rule === 'trx_value_max') {
+    if (rv > lv) return 'remote';
+    if (lv > rv) return 'local';
+    if (rt > lt) return 'remote';
+    if (lt > rt) return 'local';
+    if (rp > lp) return 'remote';
+    if (lp > rp) return 'local';
+    return 'tie';
+  }
+  // Default 'smart_max': Produk terbanyak untuk Barang & Nilai terbesar untuk Transaksi
+  const remoteWinsProducts = rp > lp;
+  const localWinsProducts = lp > rp;
+  const remoteWinsTrx = (rv > lv) || (rv === lv && rt > lt);
+  const localWinsTrx = (lv > rv) || (lv === rv && lt > rt);
+
+  if ((remoteWinsProducts && localWinsTrx) || (localWinsProducts && remoteWinsTrx)) {
+    return 'hybrid_merge'; // Produk terbanyak di satu perangkat, nilai transaksi terbesar di perangkat lain!
+  }
+  if (remoteWinsProducts || remoteWinsTrx) return 'remote';
+  if (localWinsProducts || localWinsTrx) return 'local';
+  return 'tie';
+}
+
+function formatRupiahShortSync(num) {
+  return 'Rp ' + Math.round(Number(num || 0)).toLocaleString('id-ID');
+}
+
 function getBestRemoteMirrorComparisonSource() {
-  let best = null;
+  const candidates = [];
   if (identicalRemoteMirrorMeta && identicalRemoteMirrorMeta.fingerprint) {
-    best = {
+    candidates.push({
       sourceLabel: `${identicalRemoteMirrorMeta.senderName || 'Perangkat Utama'} (Cloud Mirror)`,
       fingerprint: identicalRemoteMirrorMeta.fingerprint,
       counts: identicalRemoteMirrorMeta.counts || {},
+      metrics: getMetricsFromSource(identicalRemoteMirrorMeta),
       mirrorRev: identicalRemoteMirrorMeta.mirrorRev || 0,
       timestamp: identicalRemoteMirrorMeta.timestamp || '',
+      senderId: identicalRemoteMirrorMeta.senderId || '',
+      mirrorId: identicalRemoteMirrorMeta.mirrorId || '',
       hasCloudChunks: true
-    };
+    });
   }
   const peerList = Object.values(identicalPeerFingerprints || {});
   for (const p of peerList) {
     if (!p || !p.fingerprint) continue;
-    if (!best || (p.mirrorRev || 0) > (best.mirrorRev || 0)) {
-      best = {
-        sourceLabel: `${p.deviceName || 'Perangkat Lain'} (Live)`,
-        fingerprint: p.fingerprint,
-        counts: p.counts || {},
-        mirrorRev: p.mirrorRev || 0,
-        timestamp: p.timestamp || '',
-        hasCloudChunks: !!(identicalRemoteMirrorMeta && identicalRemoteMirrorMeta.fingerprint === p.fingerprint)
-      };
-    }
+    candidates.push({
+      sourceLabel: `${p.deviceName || 'Perangkat Lain'} (Live)`,
+      fingerprint: p.fingerprint,
+      counts: p.counts || {},
+      metrics: getMetricsFromSource(p),
+      mirrorRev: p.mirrorRev || 0,
+      timestamp: p.timestamp || '',
+      senderId: p.deviceId || '',
+      mirrorId: '',
+      hasCloudChunks: !!(identicalRemoteMirrorMeta && identicalRemoteMirrorMeta.fingerprint === p.fingerprint)
+    });
   }
-  return best;
+  if (candidates.length === 0) return null;
+  const rule = identicalSyncState.autoMasterRule || 'smart_max';
+  candidates.sort((a, b) => {
+    const cmp = evaluateMirrorAuthority(a.metrics, b.metrics, rule);
+    if (cmp === 'remote') return 1;
+    if (cmp === 'local') return -1;
+    return (b.mirrorRev || 0) - (a.mirrorRev || 0);
+  });
+  return candidates[0];
 }
 
 async function hasPreMirrorRollbackBackup() {
@@ -23708,6 +23823,153 @@ async function applyExactMirrorSnapshotToIndexedDB(snapshot, meta = {}) {
   }
 }
 
+async function applySmartMaxHybridSnapshotToIndexedDB(remoteSnapshot, meta = {}) {
+  if (!remoteSnapshot || typeof remoteSnapshot !== 'object' || !db) return false;
+  const localSnap = await collectFullDatabaseSnapshot();
+  const localFpInfo = await computeSnapshotFingerprint(localSnap);
+  const remoteFpInfo = await computeSnapshotFingerprint(remoteSnapshot);
+  const rule = identicalSyncState.autoMasterRule || 'smart_max';
+  const verdict = evaluateMirrorAuthority(localFpInfo.metrics, remoteFpInfo.metrics, rule);
+
+  if (verdict === 'remote') {
+    return await applyExactMirrorSnapshotToIndexedDB(remoteSnapshot, meta);
+  }
+  if (verdict === 'local' || verdict === 'tie') {
+    return localFpInfo;
+  }
+
+  // Kasus HYBRID: satu perangkat punya Data Barang terbanyak, perangkat lain punya Nilai Transaksi terbesar!
+  // Gabungkan: ambil Data Barang dari pemilik Produk Terbanyak, dan gabungkan Riwayat Transaksi (anti-dobel per No. Nota) sehingga total nilai transaksi maksimal terjaga!
+  await savePreMirrorRollbackBackup(`Sebelum Gabungan Cerdas (${meta.senderName || 'Perangkat Lain'})`);
+  const useRemoteProducts = remoteFpInfo.metrics.productCount > localFpInfo.metrics.productCount;
+  const mergedProducts = useRemoteProducts ? (remoteSnapshot.products || []) : (localSnap.products || []);
+
+  // Gabungkan transaksi dari kedua perangkat berdasarkan invoiceNo (tidak ada transaksi yang hilang -> nilai laporan maksimal!)
+  const trxMap = new Map();
+  const localWinsTrx = (localFpInfo.metrics.trxTotalValue > remoteFpInfo.metrics.trxTotalValue) ||
+    (localFpInfo.metrics.trxTotalValue === remoteFpInfo.metrics.trxTotalValue && localFpInfo.metrics.trxCount >= remoteFpInfo.metrics.trxCount);
+  const firstTrxList = localWinsTrx ? (remoteSnapshot.transactions || []) : (localSnap.transactions || []);
+  const secondTrxList = localWinsTrx ? (localSnap.transactions || []) : (remoteSnapshot.transactions || []);
+  for (const t of firstTrxList) {
+    if (!t) continue;
+    const k = String(t.invoiceNo || t.id || Math.random());
+    trxMap.set(k, t);
+  }
+  for (const t of secondTrxList) {
+    if (!t) continue;
+    const k = String(t.invoiceNo || t.id || Math.random());
+    trxMap.set(k, t);
+  }
+  const mergedTransactions = Array.from(trxMap.values());
+
+  const mergedSnapshot = {
+    ...localSnap,
+    products: mergedProducts,
+    transactions: mergedTransactions,
+    customers: (remoteSnapshot.customers || []).length > (localSnap.customers || []).length ? remoteSnapshot.customers : localSnap.customers,
+    suppliers: (remoteSnapshot.suppliers || []).length > (localSnap.suppliers || []).length ? remoteSnapshot.suppliers : localSnap.suppliers,
+    purchases: (remoteSnapshot.purchases || []).length > (localSnap.purchases || []).length ? remoteSnapshot.purchases : localSnap.purchases,
+    debts: (remoteSnapshot.debts || []).length > (localSnap.debts || []).length ? remoteSnapshot.debts : localSnap.debts,
+    stock_logs: (remoteSnapshot.stock_logs || []).length > (localSnap.stock_logs || []).length ? remoteSnapshot.stock_logs : localSnap.stock_logs,
+    settings: (remoteSnapshot.settings || []).length > (localSnap.settings || []).length ? remoteSnapshot.settings : localSnap.settings
+  };
+
+  const newFp = await applyExactMirrorSnapshotToIndexedDB(mergedSnapshot, {
+    senderName: `Gabungan Terbanyak/Terbesar (${meta.senderName || 'Lintas Perangkat'})`,
+    mirrorRev: Date.now()
+  });
+
+  // Setelah berhasil digabung menjadi data paling lengkap (produk terbanyak + nilai transaksi terbesar), broadcast balik agar semua perangkat ikut sama 100%
+  setTimeout(() => {
+    pushIdenticalMirrorSnapshot(false, true);
+  }, 600);
+  return newFp;
+}
+
+let smartMaxAutoSyncCooldownAt = 0;
+
+async function evaluateSmartMaxAutoSync(manualTrigger = false) {
+  if (!identicalSyncState.autoSmartMax && !manualTrigger) return;
+  if (identicalMirrorBusy || isApplyingExternalSync) return;
+  if (!manualTrigger && Date.now() - smartMaxAutoSyncCooldownAt < 5000) return;
+
+  const localFpInfo = await computeLocalDatabaseFingerprint();
+  const remote = getBestRemoteMirrorComparisonSource();
+  if (!remote || !remote.fingerprint) {
+    // Jika belum ada sumber di cloud dan perangkat ini punya data, otomatis publikasikan sebagai Sumber Utama!
+    if ((localFpInfo.metrics.productCount > 0 || localFpInfo.metrics.trxTotalValue > 0) && lanMqttClient && lanMqttClient.connected) {
+      smartMaxAutoSyncCooldownAt = Date.now();
+      await pushIdenticalMirrorSnapshot(false, true);
+    } else if (manualTrigger) {
+      showCustomAlert('Menunggu Perangkat Lain', `Belum ada perangkat lain terdeteksi pada kode "${lanNetworkConfig.roomCode}". Pastikan semua perangkat memakai kode yang sama.`, 'warning');
+    }
+    return;
+  }
+
+  if (remote.fingerprint === localFpInfo.fingerprint) {
+    if (manualTrigger) {
+      showCustomAlert('Sudah 100% Sama (Identik)', `Data perangkat ini (${localFpInfo.metrics.productCount} Produk • ${formatRupiahShortSync(localFpInfo.metrics.trxTotalValue)}) sudah 100% sama dengan ${remote.sourceLabel}.`, 'warning');
+    }
+    return;
+  }
+
+  const rule = identicalSyncState.autoMasterRule || 'smart_max';
+  const verdict = evaluateMirrorAuthority(localFpInfo.metrics, remote.metrics, rule);
+
+  if (verdict === 'local') {
+    // Perangkat ini punya data barang terbanyak / nilai transaksi terbesar -> otomatis Push ke semua perangkat!
+    smartMaxAutoSyncCooldownAt = Date.now();
+    await pushIdenticalMirrorSnapshot(manualTrigger, !manualTrigger);
+    addLanActivityLog('Auto-Acuan Terbanyak', `Perangkat ini terpilih sebagai acuan (${localFpInfo.metrics.productCount} Produk • ${formatRupiahShortSync(localFpInfo.metrics.trxTotalValue)}) — otomatis mengirim ke perangkat lain.`);
+    return;
+  }
+
+  if (verdict === 'remote' || verdict === 'hybrid_merge') {
+    smartMaxAutoSyncCooldownAt = Date.now();
+    // Cek apakah snapshot dari Cloud Mirror sudah lengkap di memori
+    let readySnap = null;
+    let readyMeta = identicalRemoteMirrorMeta;
+    if (identicalRemoteMirrorMeta && identicalRemoteMirrorMeta.mirrorId && identicalRemoteMirrorMeta.fingerprint === remote.fingerprint) {
+      readySnap = assembleCloudMirrorSnapshot(identicalRemoteMirrorMeta.mirrorId);
+    }
+    if (readySnap) {
+      identicalMirrorBusy = true;
+      try {
+        const resFp = verdict === 'hybrid_merge'
+          ? await applySmartMaxHybridSnapshotToIndexedDB(readySnap, readyMeta)
+          : await applyExactMirrorSnapshotToIndexedDB(readySnap, readyMeta);
+        addLanActivityLog('Auto-Acuan Terbanyak', `Otomatis disamakan dengan acuan terbanyak/terbesar (${resFp.metrics.productCount} Produk • ${formatRupiahShortSync(resFp.metrics.trxTotalValue)}).`);
+        if (manualTrigger) {
+          showCustomAlert('Auto-Sync Acuan Terbanyak Berhasil!', `Data otomatis disamakan menjadi ${resFp.metrics.productCount} Produk & Total Transaksi ${formatRupiahShortSync(resFp.metrics.trxTotalValue)} (#${resFp.fingerprint}).`, 'warning');
+        }
+      } finally {
+        identicalMirrorBusy = false;
+      }
+      return;
+    }
+
+    // Jika belum lengkap di memori, minta snapshot dari peer aktif
+    sendLanMessage({ type: 'LAN_MIRROR_REQUEST_SNAPSHOT', timestamp: new Date().toISOString() });
+    if (manualTrigger) {
+      showCustomAlert('Menarik Acuan Terbanyak...', `Meminta data terbaru dari ${remote.sourceLabel} (${remote.metrics.productCount} Produk • ${formatRupiahShortSync(remote.metrics.trxTotalValue)}). Data akan disamakan otomatis dalam beberapa detik.`, 'warning');
+    }
+  }
+}
+
+async function runSmartMaxAutoSyncNow(showNotice = true) {
+  await requestIdenticalFingerprintCheck(false);
+  await evaluateSmartMaxAutoSync(showNotice);
+}
+
+function changeIdenticalAutoMasterRule(ruleValue) {
+  identicalSyncState.autoMasterRule = ruleValue || 'smart_max';
+  saveIdenticalSyncState();
+  refreshIdenticalSyncUI();
+  if (identicalSyncState.autoSmartMax) {
+    evaluateSmartMaxAutoSync(false);
+  }
+}
+
 function subscribeIdenticalMirrorMqttTopics() {
   if (!lanMqttClient || !lanMqttClient.connected) return;
   const prefix = getIdenticalMirrorTopicPrefix(lanNetworkConfig.roomCode);
@@ -23741,15 +24003,14 @@ function handleIdenticalMirrorMqttMessage(rcvTopic, rawPayload) {
     refreshIdenticalSyncUI();
     checkIfMirrorReadyToResolve(decrypted.mirrorId);
 
-    // Jika Auto-Pull saat buka aktif dan ada revisi baru dari perangkat lain
+    // Evaluasi otomatis Acuan Data Barang Terbanyak / Nilai Transaksi Terbesar
     if (
-      identicalSyncState.autoPullOnConnect &&
+      (identicalSyncState.autoSmartMax || identicalSyncState.autoPullOnConnect) &&
       decrypted.senderId !== lanNetworkConfig.deviceId &&
       decrypted.fingerprint &&
-      decrypted.fingerprint !== identicalSyncState.lastFingerprint &&
-      Number(decrypted.mirrorRev || 0) > Number(identicalSyncState.localMirrorRev || 0)
+      decrypted.fingerprint !== identicalSyncState.lastFingerprint
     ) {
-      tryAutoApplyCompletedCloudMirror(decrypted.mirrorId);
+      setTimeout(() => evaluateSmartMaxAutoSync(false), 700);
     }
     return;
   }
@@ -23798,6 +24059,10 @@ function checkIfMirrorReadyToResolve(mirrorId) {
     waiters.forEach(fn => {
       try { fn({ snapshot: snap, meta: bucket.meta }); } catch (e) {}
     });
+    return;
+  }
+  if (identicalSyncState.autoSmartMax && bucket.meta && bucket.meta.senderId !== lanNetworkConfig.deviceId && bucket.meta.fingerprint !== identicalSyncState.lastFingerprint) {
+    setTimeout(() => evaluateSmartMaxAutoSync(false), 300);
   }
 }
 
@@ -23826,6 +24091,7 @@ async function broadcastIdenticalFingerprint(manual = false) {
     type: 'LAN_MIRROR_FINGERPRINT',
     fingerprint: fpInfo.fingerprint,
     counts: fpInfo.counts,
+    metrics: fpInfo.metrics,
     mirrorRev: identicalSyncState.localMirrorRev || 0,
     manual: !!manual,
     timestamp: new Date().toISOString()
@@ -23839,6 +24105,7 @@ async function requestIdenticalFingerprintCheck(showNotice = false) {
     type: 'LAN_MIRROR_REQUEST_FP',
     fingerprint: fpInfo.fingerprint,
     counts: fpInfo.counts,
+    metrics: fpInfo.metrics,
     mirrorRev: identicalSyncState.localMirrorRev || 0,
     timestamp: new Date().toISOString()
   });
@@ -23875,6 +24142,7 @@ async function pushIdenticalMirrorSnapshot(showNotice = true, silent = false) {
       mirrorRev,
       fingerprint: fpInfo.fingerprint,
       counts: fpInfo.counts,
+      metrics: fpInfo.metrics,
       totalChunks,
       senderId: lanNetworkConfig.deviceId,
       senderName: lanNetworkConfig.deviceName,
@@ -24026,10 +24294,14 @@ async function handleIncomingIdenticalMirrorPacket(packet, transportSource) {
       deviceName: packet.senderName,
       fingerprint: packet.fingerprint,
       counts: packet.counts || {},
+      metrics: getMetricsFromSource(packet),
       mirrorRev: packet.mirrorRev || 0,
       timestamp: packet.timestamp || new Date().toISOString()
     };
     await refreshIdenticalSyncUI();
+    if (identicalSyncState.autoSmartMax && packet.fingerprint !== identicalSyncState.lastFingerprint) {
+      setTimeout(() => evaluateSmartMaxAutoSync(false), 500);
+    }
     return;
   }
 
@@ -24040,11 +24312,15 @@ async function handleIncomingIdenticalMirrorPacket(packet, transportSource) {
         deviceName: packet.senderName,
         fingerprint: packet.fingerprint,
         counts: packet.counts || {},
+        metrics: getMetricsFromSource(packet),
         mirrorRev: packet.mirrorRev || 0,
         timestamp: packet.timestamp || new Date().toISOString()
       };
     }
     await broadcastIdenticalFingerprint(false);
+    if (identicalSyncState.autoSmartMax && packet.fingerprint && packet.fingerprint !== identicalSyncState.lastFingerprint) {
+      setTimeout(() => evaluateSmartMaxAutoSync(false), 700);
+    }
     return;
   }
 
@@ -24061,11 +24337,11 @@ async function handleIncomingIdenticalMirrorPacket(packet, transportSource) {
       deviceName: packet.senderName,
       fingerprint: packet.meta.fingerprint,
       counts: packet.meta.counts || {},
+      metrics: getMetricsFromSource(packet.meta),
       mirrorRev: packet.meta.mirrorRev || 0,
       timestamp: packet.meta.timestamp || new Date().toISOString()
     };
 
-    // Jika sedang menunggu manual pull, selesaikan waiter
     if (identicalMirrorPullWaiters.length > 0) {
       const waiters = identicalMirrorPullWaiters.slice();
       identicalMirrorPullWaiters = [];
@@ -24075,13 +24351,17 @@ async function handleIncomingIdenticalMirrorPacket(packet, transportSource) {
       return;
     }
 
-    // Jika Auto-Samakan Real-Time aktif, langsung terapkan agar 100% sama otomatis
-    if (identicalSyncState.autoMirror && packet.meta.fingerprint !== identicalSyncState.lastFingerprint) {
+    if ((identicalSyncState.autoSmartMax || identicalSyncState.autoMirror) && packet.meta.fingerprint !== identicalSyncState.lastFingerprint) {
       if (!identicalMirrorBusy) {
         identicalMirrorBusy = true;
         try {
-          await applyExactMirrorSnapshotToIndexedDB(packet.snapshot, packet.meta);
-          addLanActivityLog(packet.senderName, `Data otomatis disamakan 100% (#${packet.meta.fingerprint}) via ${transportSource}`);
+          if (identicalSyncState.autoSmartMax) {
+            const resFp = await applySmartMaxHybridSnapshotToIndexedDB(packet.snapshot, packet.meta);
+            addLanActivityLog(packet.senderName, `Auto-Sync Acuan Terbanyak/Terbesar selesai (#${resFp.fingerprint} • ${resFp.metrics.productCount} Produk, ${formatRupiahShortSync(resFp.metrics.trxTotalValue)}) via ${transportSource}`);
+          } else {
+            await applyExactMirrorSnapshotToIndexedDB(packet.snapshot, packet.meta);
+            addLanActivityLog(packet.senderName, `Data otomatis disamakan 100% (#${packet.meta.fingerprint}) via ${transportSource}`);
+          }
         } finally {
           identicalMirrorBusy = false;
         }
@@ -24097,7 +24377,18 @@ function scheduleIdenticalMirrorAutoPush(storeName, opType) {
   if (storeName === 'cloud_vault' || storeName === 'fs_handles') return;
   if (identicalMirrorAutoPushTimer) clearTimeout(identicalMirrorAutoPushTimer);
   identicalMirrorAutoPushTimer = setTimeout(async () => {
+    const localFp = await computeLocalDatabaseFingerprint();
     await broadcastIdenticalFingerprint(false);
+    if (identicalSyncState.autoSmartMax) {
+      const remote = getBestRemoteMirrorComparisonSource();
+      if (remote && remote.fingerprint && remote.fingerprint !== localFp.fingerprint) {
+        const verdict = evaluateMirrorAuthority(localFp.metrics, remote.metrics, identicalSyncState.autoMasterRule || 'smart_max');
+        if (verdict === 'remote') {
+          // Jangan timpa perangkat dengan data lebih banyak/besar; samakan dulu!
+          return;
+        }
+      }
+    }
     if (lanMqttClient && lanMqttClient.connected) {
       await pushIdenticalMirrorSnapshot(false, true);
     }
@@ -24237,9 +24528,13 @@ function syncIdenticalCheckboxesUI() {
   const cCard = document.getElementById('chkIdSyncAutoMirrorCard');
   const cModal = document.getElementById('chkIdSyncAutoMirrorModal');
   const cPull = document.getElementById('chkIdSyncAutoPullModal');
+  const cSmart = document.getElementById('chkIdSyncSmartMaxAutoModal');
+  const selRule = document.getElementById('idSyncAutoMasterRuleSelect');
   if (cCard) cCard.checked = !!identicalSyncState.autoMirror;
   if (cModal) cModal.checked = !!identicalSyncState.autoMirror;
   if (cPull) cPull.checked = !!identicalSyncState.autoPullOnConnect;
+  if (cSmart) cSmart.checked = identicalSyncState.autoSmartMax !== false;
+  if (selRule) selRule.value = identicalSyncState.autoMasterRule || 'smart_max';
 }
 
 function applyIdenticalSyncKeyFromInput(inputId) {
@@ -24319,22 +24614,40 @@ async function refreshIdenticalSyncUI() {
   const elModalRemoteFp = document.getElementById('idSyncModalRemoteFp');
   const elPeerBadge = document.getElementById('idSyncModalPeerNameBadge');
 
+  const localM = identicalSyncState.lastMetrics || { productCount: Number(localCounts.products || 0), trxCount: Number(localCounts.transactions || 0), trxTotalValue: 0 };
   if (elCardLocalFp) elCardLocalFp.innerText = localFp !== '-' ? `#${localFp}` : '#MENGHITUNG...';
-  if (elCardLocalSum) elCardLocalSum.innerText = `${localCounts.products || 0} Produk • ${localCounts.transactions || 0} Nota • ${localCounts.customers || 0} Pelanggan`;
+  if (elCardLocalSum) elCardLocalSum.innerText = `${localM.productCount} Produk • ${localM.trxCount} Nota (${formatRupiahShortSync(localM.trxTotalValue)})`;
   if (elModalLocalFp) elModalLocalFp.innerText = localFp !== '-' ? `#${localFp}` : '-';
 
   let stateKind = 'idle'; // 'identical' | 'diff' | 'idle'
+  const elCardAuth = document.getElementById('idSyncCardAuthorityText');
+  const elModalAuth = document.getElementById('idSyncModalAuthoritySummary');
   if (remote && remote.fingerprint && localFp !== '-') {
+    const rM = getMetricsFromSource(remote);
     stateKind = (remote.fingerprint === localFp) ? 'identical' : 'diff';
     if (elCardRemoteFp) elCardRemoteFp.innerText = `#${remote.fingerprint}`;
-    if (elCardRemoteSum) elCardRemoteSum.innerText = `${remote.sourceLabel} • ${remote.counts.products || 0} Produk • ${remote.counts.transactions || 0} Nota`;
+    if (elCardRemoteSum) elCardRemoteSum.innerText = `${remote.sourceLabel} • ${rM.productCount} Produk • ${rM.trxCount} Nota (${formatRupiahShortSync(rM.trxTotalValue)})`;
     if (elModalRemoteFp) elModalRemoteFp.innerText = `#${remote.fingerprint}`;
     if (elPeerBadge) elPeerBadge.innerText = remote.sourceLabel;
+
+    const verdict = evaluateMirrorAuthority(localM, rM, identicalSyncState.autoMasterRule || 'smart_max');
+    let authMsg = 'Data sudah 100% sama (Identik).';
+    if (stateKind === 'diff') {
+      if (verdict === 'local') authMsg = `Perangkat Ini unggul (${localM.productCount} Produk • ${formatRupiahShortSync(localM.trxTotalValue)}) — menjadi acuan otomatis.`;
+      else if (verdict === 'remote') authMsg = `${remote.sourceLabel} unggul (${rM.productCount} Produk • ${formatRupiahShortSync(rM.trxTotalValue)}) — menjadi acuan otomatis.`;
+      else if (verdict === 'hybrid_merge') authMsg = `Mode Gabungan Cerdas: Produk terbanyak + Nilai Transaksi terbesar digabung otomatis.`;
+      else authMsg = `Jumlah & nilai setara, isi berbeda — siap disamakan.`;
+    }
+    if (elCardAuth) elCardAuth.innerText = authMsg;
+    if (elModalAuth) elModalAuth.innerText = authMsg;
   } else {
     if (elCardRemoteFp) elCardRemoteFp.innerText = 'Belum Terdeteksi';
-    if (elCardRemoteSum) elCardRemoteSum.innerText = 'Klik "Jadikan Sumber Utama" di perangkat referensi.';
+    if (elCardRemoteSum) elCardRemoteSum.innerText = 'Otomatis mendeteksi perangkat lain di kode yang sama.';
     if (elModalRemoteFp) elModalRemoteFp.innerText = 'Belum Terdeteksi';
     if (elPeerBadge) elPeerBadge.innerText = 'Menunggu Sumber...';
+    const waitMsg = `Acuan lokal saat ini: ${localM.productCount} Produk • Nilai Transaksi ${formatRupiahShortSync(localM.trxTotalValue)}.`;
+    if (elCardAuth) elCardAuth.innerText = waitMsg;
+    if (elModalAuth) elModalAuth.innerText = waitMsg;
   }
 
   // Update Header Dots & Badges
@@ -24381,10 +24694,26 @@ async function refreshIdenticalSyncUI() {
     if (modalDesc) { modalDesc.className = 'text-[11px] text-cyan-900 mt-0.5'; modalDesc.innerText = `Gunakan Kode "${code}" di perangkat lain, lalu klik "Jadikan Sumber Utama" di perangkat referensi.`; }
   }
 
-  // Render Comparison Table
+  // Render Comparison Table (termasuk baris Total Nilai Riwayat & Laporan Transaksi)
   const tbody = document.getElementById('idSyncCompareTableBody');
   if (tbody) {
-    tbody.innerHTML = IDENTICAL_SYNC_STORES.map((sName) => {
+    const rM = remote ? getMetricsFromSource(remote) : null;
+    const trxValDiff = rM !== null ? (localM.trxTotalValue - rM.trxTotalValue) : 0;
+    let trxValBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Menunggu</span>';
+    if (rM !== null) {
+      if (trxValDiff === 0) trxValBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">Sama ✓</span>';
+      else if (trxValDiff > 0) trxValBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-800">Lokal Lebih Besar</span>';
+      else trxValBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900">Sumber Lebih Besar</span>';
+    }
+    const trxValueRowHtml = `
+      <tr class="bg-emerald-50/60">
+        <td class="px-3 py-2 font-black text-emerald-900"><i class="fa-solid fa-sack-dollar text-emerald-600 mr-1"></i> Total Nilai Transaksi (Laporan)</td>
+        <td class="px-3 py-2 text-right font-mono font-black text-emerald-900">${formatRupiahShortSync(localM.trxTotalValue)}</td>
+        <td class="px-3 py-2 text-right font-mono font-black text-indigo-900">${rM !== null ? formatRupiahShortSync(rM.trxTotalValue) : '-'}</td>
+        <td class="px-3 py-2 text-center">${trxValBadge}</td>
+      </tr>
+    `;
+    tbody.innerHTML = trxValueRowHtml + IDENTICAL_SYNC_STORES.map((sName) => {
       const lVal = Number(localCounts[sName] || 0);
       const rVal = remote && remote.counts ? Number(remote.counts[sName] || 0) : null;
       let badgeHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Menunggu</span>';
@@ -24423,6 +24752,8 @@ async function refreshIdenticalSyncUI() {
   }
 }
 
+let identicalSmartMaxInterval = null;
+
 async function initIdenticalDeviceSync() {
   loadIdenticalSyncState();
   syncIdenticalCheckboxesUI();
@@ -24430,7 +24761,18 @@ async function initIdenticalDeviceSync() {
     await computeLocalDatabaseFingerprint();
     await refreshIdenticalSyncUI();
     broadcastIdenticalFingerprint(false);
+    if (identicalSyncState.autoSmartMax) {
+      setTimeout(() => evaluateSmartMaxAutoSync(false), 1800);
+    }
   }, 800);
+
+  if (identicalSmartMaxInterval) clearInterval(identicalSmartMaxInterval);
+  identicalSmartMaxInterval = setInterval(async () => {
+    if (identicalSyncState.autoSmartMax && !identicalMirrorBusy && !isApplyingExternalSync) {
+      await broadcastIdenticalFingerprint(false);
+      await evaluateSmartMaxAutoSync(false);
+    }
+  }, 25000);
 }
 
 
