@@ -1348,6 +1348,15 @@
                   <span class="text-[9px] font-mono font-bold text-emerald-100 bg-emerald-700/70 px-1.5 py-0.5 rounded">CEPAT</span>
                 </button>
 
+                <!-- Sidebar Action Button: EDIT HARGA MODAL & JUAL (SIMPAN KE DATABASE) -->
+                <button type="button" id="btnPosSidebarEditPrice" onclick="openLastCartItemPriceModal()" title="Edit Harga Modal (HPP) &amp; Harga Jual langsung dari Kasir dan simpan ke Database (F7)" class="w-full px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white border border-indigo-700 rounded-xl flex items-center justify-between text-xs font-extrabold shadow-sm transition">
+                  <span class="flex items-center gap-1.5 truncate">
+                    <i class="fa-solid fa-pen-to-square text-amber-300"></i>
+                    <span class="truncate">EDIT HARGA MODAL/JUAL</span>
+                  </span>
+                  <span class="text-[9px] font-mono font-bold text-indigo-100 bg-indigo-800/70 px-1.5 py-0.5 rounded flex-shrink-0">F7</span>
+                </button>
+
                 <!-- 2-Column Compact Action Grid so ALL menu buttons fit without scrolling -->
                 <div class="grid grid-cols-2 gap-1.5">
                   <button type="button" onclick="focusPosMemberSelect()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl flex items-center justify-between text-[11px] font-extrabold text-slate-800 shadow-2xs transition">
@@ -3590,17 +3599,86 @@
   </div>
 
   <!-- Edit Cart Price Modal -->
-  <div id="editCartPriceModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 shadow-xl">
-      <h3 class="font-extrabold text-sm text-slate-800">Ubah Harga Jual Item</h3>
-      <input type="hidden" id="editCartIndex">
-      <div>
-        <label class="text-xs text-slate-500 block mb-1">Harga Jual Baru (Rp)</label>
-        <input type="number" id="editCartPriceInput" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-black text-indigo-700 text-base">
+  <div id="editCartPriceModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-4 py-3 bg-gradient-to-r from-indigo-600 to-blue-700 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-tags text-amber-300 text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-black text-sm leading-tight truncate">Edit Harga Modal &amp; Harga Jual</h3>
+            <p class="text-[10px] text-indigo-100 truncate">Perubahan langsung tersimpan ke Database Produk &amp; Keranjang</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('editCartPriceModal')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="flex gap-2 pt-2">
-        <button onclick="closeModal('editCartPriceModal')" class="flex-1 py-2 bg-slate-100 font-bold text-xs rounded-xl text-slate-600">Batal</button>
-        <button onclick="saveCartPriceOverride()" class="flex-1 py-2 bg-indigo-600 font-bold text-xs rounded-xl text-white">Simpan</button>
+
+      <div class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="editCartIndex" value="-1">
+        <input type="hidden" id="editCartProductId" value="">
+        <input type="hidden" id="editCartUnitLevel" value="1">
+
+        <!-- Cari Produk Cepat dari Database (bisa ganti barang langsung dari kasir) -->
+        <div class="relative">
+          <label class="text-[10px] font-extrabold uppercase text-slate-500 block mb-1">Cari / Pilih Barang dari Database (Opsional)</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+            <input type="text" id="editCartProductSearchInput" autocomplete="off" oninput="searchProductsForPosPriceEdit(this.value)" placeholder="Ketik nama barang atau scan barcode/SKU..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-indigo-500 focus:bg-white">
+          </div>
+          <div id="editCartProductSearchResults" class="hidden absolute left-0 right-0 mt-1 max-h-44 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl z-20 divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Info Produk Terpilih -->
+        <div id="editCartSelectedProductBox" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="editCartProductNameLabel" class="font-black text-slate-800 text-xs truncate">Belum ada barang dipilih</div>
+            <div id="editCartProductMetaLabel" class="text-[10px] font-mono text-indigo-700 mt-0.5 truncate">Cari barang di atas atau klik harga item di keranjang</div>
+          </div>
+          <span id="editCartUnitBadge" class="px-2 py-0.5 rounded-lg bg-white border border-indigo-200 text-[10px] font-extrabold text-indigo-700 flex-shrink-0">Pcs</span>
+        </div>
+
+        <!-- Input Harga Modal (HPP) & Harga Jual Eceran / Grosir -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label id="editCartCostLabel" class="text-[11px] font-extrabold text-slate-700 block mb-1">Harga Modal / HPP (Rp)</label>
+            <input type="number" id="editCartCostInput" min="0" step="any" oninput="updateEditCartMarginPreview()" class="w-full p-2.5 bg-amber-50/60 border border-amber-300 rounded-xl font-mono font-black text-amber-900 text-sm focus:outline-none focus:border-amber-500" placeholder="0">
+          </div>
+          <div>
+            <label id="editCartRetailLabel" class="text-[11px] font-extrabold text-slate-700 block mb-1">Harga Jual Eceran (Rp)</label>
+            <input type="number" id="editCartPriceInput" min="0" step="any" oninput="updateEditCartMarginPreview()" class="w-full p-2.5 bg-indigo-50/60 border border-indigo-300 rounded-xl font-mono font-black text-indigo-800 text-sm focus:outline-none focus:border-indigo-500" placeholder="0">
+          </div>
+        </div>
+
+        <div>
+          <label id="editCartWholesaleLabel" class="text-[11px] font-extrabold text-slate-700 block mb-1">Harga Jual Grosir (Rp)</label>
+          <input type="number" id="editCartWholesaleInput" min="0" step="any" oninput="updateEditCartMarginPreview()" class="w-full p-2.5 bg-emerald-50/50 border border-emerald-300 rounded-xl font-mono font-black text-emerald-800 text-sm focus:outline-none focus:border-emerald-500" placeholder="0">
+        </div>
+
+        <!-- Preview Laba / Peringatan Rugi -->
+        <div id="editCartMarginPreview" class="rounded-xl p-2.5 bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-600 flex flex-wrap items-center justify-between gap-1">
+          <span>Estimasi Laba Eceran: <b class="text-emerald-700">Rp 0</b></span>
+          <span>Laba Grosir: <b class="text-emerald-700">Rp 0</b></span>
+        </div>
+
+        <!-- Opsi Simpan Permanen ke Database -->
+        <label class="flex items-start gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 cursor-pointer">
+          <input type="checkbox" id="editCartSaveToDbCheck" checked class="mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+          <span class="text-[11px] font-extrabold text-emerald-900 leading-snug">
+            Simpan permanen ke Database Produk
+            <span class="block text-[10px] font-semibold text-emerald-700">Harga Modal &amp; Harga Jual baru langsung tersimpan di IndexedDB dan tersinkron ke perangkat lain.</span>
+          </span>
+        </label>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('editCartPriceModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 font-bold text-xs rounded-xl text-slate-700 transition">Batal</button>
+          <button type="button" onclick="saveCartPriceOverride()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 font-extrabold text-xs rounded-xl text-white shadow-sm flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Simpan Harga</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -9281,24 +9359,249 @@
       renderCartSummary();
     }
 
-    function openEditCartPrice(index) {
-      document.getElementById('editCartIndex').value = index;
-      document.getElementById('editCartPriceInput').value = currentCart[index].price;
+    async function populatePosPriceEditModalForProduct(prod, cartIdx = -1, unitLevel = 1) {
+      const idxEl = document.getElementById('editCartIndex');
+      const pidEl = document.getElementById('editCartProductId');
+      const unitEl = document.getElementById('editCartUnitLevel');
+      const nameEl = document.getElementById('editCartProductNameLabel');
+      const metaEl = document.getElementById('editCartProductMetaLabel');
+      const unitBadgeEl = document.getElementById('editCartUnitBadge');
+      const costInp = document.getElementById('editCartCostInput');
+      const retailInp = document.getElementById('editCartPriceInput');
+      const wholesaleInp = document.getElementById('editCartWholesaleInput');
+      const costLbl = document.getElementById('editCartCostLabel');
+      const retailLbl = document.getElementById('editCartRetailLabel');
+      const wholesaleLbl = document.getElementById('editCartWholesaleLabel');
+      const resBox = document.getElementById('editCartProductSearchResults');
+      if (resBox) resBox.classList.add('hidden');
+
+      if (idxEl) idxEl.value = String(cartIdx);
+      if (!prod) {
+        if (pidEl) pidEl.value = '';
+        if (unitEl) unitEl.value = '1';
+        if (nameEl) nameEl.innerText = 'Pilih barang dari pencarian di atas';
+        if (metaEl) metaEl.innerText = 'Ketik nama atau barcode barang untuk edit harga modal & jual';
+        if (unitBadgeEl) unitBadgeEl.innerText = '-';
+        if (costInp) costInp.value = '';
+        if (retailInp) retailInp.value = '';
+        if (wholesaleInp) wholesaleInp.value = '';
+        updateEditCartMarginPreview();
+        return;
+      }
+
+      // Ambil data produk terbaru dari IndexedDB agar harga modal & jual selalu akurat
+      let freshProd = prod;
+      try {
+        const allProds = await getAll('products');
+        const found = allProds.find(p => p && (p.id === prod.id || (prod.sku && p.sku === prod.sku)));
+        if (found) freshProd = found;
+      } catch (e) {}
+
+      const uInfo = typeof getUnitInfoForProduct === 'function'
+        ? getUnitInfoForProduct(freshProd, unitLevel || 1)
+        : { level: 1, name: freshProd.unit || 'Pcs', qty: 1, priceRetail: freshProd.priceRetail || 0, priceWholesale: freshProd.priceWholesale || freshProd.priceRetail || 0 };
+
+      const uQty = Number(uInfo.qty || 1);
+      const unitCost = Math.round(Number(freshProd.costPrice || 0) * uQty);
+      const unitRetail = Number(uInfo.priceRetail ?? freshProd.priceRetail ?? 0);
+      const unitWholesale = Number(uInfo.priceWholesale ?? freshProd.priceWholesale ?? unitRetail);
+
+      if (pidEl) pidEl.value = String(freshProd.id ?? '');
+      if (unitEl) unitEl.value = String(uInfo.level || 1);
+      if (nameEl) nameEl.innerText = freshProd.name || 'Produk';
+      if (metaEl) metaEl.innerText = `SKU: ${freshProd.sku || '-'} • Stok: ${freshProd.stock ?? 0} ${freshProd.unit || 'Pcs'}`;
+      if (unitBadgeEl) unitBadgeEl.innerText = uQty > 1 ? `${uInfo.name} (Isi ${uQty})` : (uInfo.name || 'Pcs');
+
+      const unitTag = uQty > 1 ? ` per ${uInfo.name}` : '';
+      if (costLbl) costLbl.innerText = `Harga Modal / HPP${unitTag} (Rp)`;
+      if (retailLbl) retailLbl.innerText = `Harga Jual Eceran${unitTag} (Rp)`;
+      if (wholesaleLbl) wholesaleLbl.innerText = `Harga Jual Grosir${unitTag} (Rp)`;
+
+      if (costInp) costInp.value = unitCost;
+      if (retailInp) retailInp.value = unitRetail;
+      if (wholesaleInp) wholesaleInp.value = unitWholesale;
+      updateEditCartMarginPreview();
+    }
+
+    function updateEditCartMarginPreview() {
+      const box = document.getElementById('editCartMarginPreview');
+      if (!box) return;
+      const cost = parseFloat(document.getElementById('editCartCostInput')?.value) || 0;
+      const retail = parseFloat(document.getElementById('editCartPriceInput')?.value) || 0;
+      const wholesale = parseFloat(document.getElementById('editCartWholesaleInput')?.value) || 0;
+      const rProfit = retail - cost;
+      const wProfit = wholesale - cost;
+      const rPct = cost > 0 ? ((rProfit / cost) * 100).toFixed(1) : '0.0';
+      const wPct = cost > 0 ? ((wProfit / cost) * 100).toFixed(1) : '0.0';
+
+      if (retail > 0 && retail < cost) {
+        box.className = 'rounded-xl p-2.5 bg-rose-50 border border-rose-300 text-[11px] font-extrabold text-rose-800 flex flex-wrap items-center justify-between gap-1';
+        box.innerHTML = `<span><i class="fa-solid fa-triangle-exclamation mr-1"></i>PERINGATAN RUGI! Laba Eceran: Rp ${rProfit.toLocaleString('id-ID')}</span><span>Grosir: Rp ${wProfit.toLocaleString('id-ID')}</span>`;
+      } else {
+        box.className = 'rounded-xl p-2.5 bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700 flex flex-wrap items-center justify-between gap-1';
+        box.innerHTML = `<span>Laba Eceran: <b class="${rProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">Rp ${rProfit.toLocaleString('id-ID')} (${rPct}%)</b></span><span>Laba Grosir: <b class="${wProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">Rp ${wProfit.toLocaleString('id-ID')} (${wPct}%)</b></span>`;
+      }
+    }
+
+    async function searchProductsForPosPriceEdit(query) {
+      const resBox = document.getElementById('editCartProductSearchResults');
+      if (!resBox) return;
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) {
+        resBox.classList.add('hidden');
+        resBox.innerHTML = '';
+        return;
+      }
+      const allProds = await getAll('products');
+      const matched = allProds.filter(p =>
+        p && (String(p.name || '').toLowerCase().includes(q) || String(p.sku || '').toLowerCase().includes(q))
+      ).slice(0, 12);
+      if (matched.length === 0) {
+        resBox.innerHTML = '<div class="p-2.5 text-center text-[11px] text-slate-400">Barang tidak ditemukan di database.</div>';
+        resBox.classList.remove('hidden');
+        return;
+      }
+      resBox.innerHTML = matched.map(p => `
+        <button type="button" onclick="selectProductForPosPriceEdit(${Number(p.id)})" class="w-full text-left px-3 py-2 hover:bg-indigo-50 flex items-center justify-between gap-2 transition">
+          <div class="min-w-0">
+            <div class="font-extrabold text-xs text-slate-800 truncate">${escapeHtml(p.name || '')}</div>
+            <div class="text-[10px] font-mono text-slate-500">SKU: ${escapeHtml(p.sku || '-')} • Modal: Rp ${(Number(p.costPrice) || 0).toLocaleString('id-ID')}</div>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <div class="font-mono font-black text-xs text-indigo-700">Rp ${(Number(p.priceRetail) || 0).toLocaleString('id-ID')}</div>
+            <div class="text-[9px] text-emerald-700 font-bold">Grosir: Rp ${(Number(p.priceWholesale || p.priceRetail) || 0).toLocaleString('id-ID')}</div>
+          </div>
+        </button>
+      `).join('');
+      resBox.classList.remove('hidden');
+    }
+
+    async function selectProductForPosPriceEdit(prodId) {
+      const allProds = await getAll('products');
+      const prod = allProds.find(p => p && Number(p.id) === Number(prodId));
+      if (!prod) return;
+      const searchInp = document.getElementById('editCartProductSearchInput');
+      if (searchInp) searchInp.value = '';
+      // Cek apakah barang ini sedang ada di keranjang kasir
+      const existingCartIdx = currentCart.findIndex(it => it && it.product && Number(it.product.id) === Number(prod.id));
+      const unitLvl = existingCartIdx >= 0 ? (currentCart[existingCartIdx].selectedUnit || 1) : 1;
+      await populatePosPriceEditModalForProduct(prod, existingCartIdx, unitLvl);
+    }
+
+    async function openEditCartPrice(index) {
+      const searchInp = document.getElementById('editCartProductSearchInput');
+      if (searchInp) searchInp.value = '';
+      const saveChk = document.getElementById('editCartSaveToDbCheck');
+      if (saveChk) saveChk.checked = true;
       openModal('editCartPriceModal');
+      if (index >= 0 && currentCart[index] && currentCart[index].product) {
+        await populatePosPriceEditModalForProduct(currentCart[index].product, index, currentCart[index].selectedUnit || 1);
+      } else {
+        await populatePosPriceEditModalForProduct(null, -1, 1);
+        if (searchInp) setTimeout(() => searchInp.focus(), 80);
+      }
     }
 
     async function saveCartPriceOverride() {
-      const index = parseInt(document.getElementById('editCartIndex').value);
-      const newPrice = parseFloat(document.getElementById('editCartPriceInput').value);
-      if (!isNaN(newPrice) && newPrice >= 0 && currentCart[index]) {
-        const oldPrice = currentCart[index].price;
-        const prodName = currentCart[index].product.name;
-        currentCart[index].price = newPrice;
+      const index = parseInt(document.getElementById('editCartIndex')?.value ?? '-1', 10);
+      const prodIdRaw = document.getElementById('editCartProductId')?.value ?? '';
+      const unitLevel = parseInt(document.getElementById('editCartUnitLevel')?.value ?? '1', 10) || 1;
+      const newCost = parseFloat(document.getElementById('editCartCostInput')?.value);
+      const newRetail = parseFloat(document.getElementById('editCartPriceInput')?.value);
+      const newWholesaleRaw = parseFloat(document.getElementById('editCartWholesaleInput')?.value);
+      const saveToDb = document.getElementById('editCartSaveToDbCheck') ? document.getElementById('editCartSaveToDbCheck').checked : true;
+
+      if (isNaN(newRetail) || newRetail < 0) {
+        showCustomAlert('Harga Tidak Valid', 'Masukkan angka Harga Jual Eceran yang valid (minimal 0).', 'warning');
+        return;
+      }
+      const validCost = (!isNaN(newCost) && newCost >= 0) ? newCost : 0;
+      const validWholesale = (!isNaN(newWholesaleRaw) && newWholesaleRaw >= 0) ? newWholesaleRaw : newRetail;
+
+      let targetProd = null;
+      if (prodIdRaw !== '') {
+        const allProds = await getAll('products');
+        targetProd = allProds.find(p => p && String(p.id) === String(prodIdRaw)) || null;
+      }
+      if (!targetProd && index >= 0 && currentCart[index] && currentCart[index].product) {
+        const allProds = await getAll('products');
+        const cp = currentCart[index].product;
+        targetProd = allProds.find(p => p && (p.id === cp.id || (cp.sku && p.sku === cp.sku))) || cp;
+      }
+
+      if (!targetProd) {
+        showCustomAlert('Belum Ada Barang Dipilih', 'Pilih barang terlebih dahulu melalui kolom pencarian di atas.', 'warning');
+        return;
+      }
+
+      const uInfo = typeof getUnitInfoForProduct === 'function'
+        ? getUnitInfoForProduct(targetProd, unitLevel)
+        : { level: 1, name: targetProd.unit || 'Pcs', qty: 1 };
+      const uQty = Math.max(1, Number(uInfo.qty || 1));
+      const baseCostPerUnit = Math.round(validCost / uQty);
+
+      const oldRetail = Number(uInfo.priceRetail ?? targetProd.priceRetail ?? 0);
+      const oldCost = Number(targetProd.costPrice ?? 0);
+
+      if (saveToDb) {
+        const updatedProd = { ...targetProd, costPrice: baseCostPerUnit, updatedAt: new Date().toISOString() };
+        if (unitLevel === 1) {
+          updatedProd.priceRetail = newRetail;
+          updatedProd.priceWholesale = validWholesale;
+        } else if (unitLevel === 2) {
+          updatedProd.unit2PriceRetail = newRetail;
+          updatedProd.unit2PriceWholesale = validWholesale;
+        } else if (unitLevel === 3) {
+          updatedProd.unit3PriceRetail = newRetail;
+          updatedProd.unit3PriceWholesale = validWholesale;
+        } else if (unitLevel >= 4 && Array.isArray(updatedProd.extraUnits)) {
+          const exIdx = unitLevel - 4;
+          if (updatedProd.extraUnits[exIdx]) {
+            updatedProd.extraUnits = updatedProd.extraUnits.map((eu, i) =>
+              i === exIdx ? { ...eu, priceRetail: newRetail, priceWholesale: validWholesale } : eu
+            );
+          }
+        }
+
+        await putItem('products', updatedProd);
+
+        // Perbarui semua baris barang yang sama di keranjang kasir aktif
+        currentCart.forEach((item) => {
+          if (!item || !item.product) return;
+          if (item.product.id === updatedProd.id || (updatedProd.sku && item.product.sku === updatedProd.sku)) {
+            item.product = { ...updatedProd };
+            const itemUnitInfo = typeof getUnitInfoForProduct === 'function'
+              ? getUnitInfoForProduct(updatedProd, item.selectedUnit || 1)
+              : { priceRetail: updatedProd.priceRetail, priceWholesale: updatedProd.priceWholesale };
+            item.price = (cartPriceMode === 'grosir')
+              ? Number(itemUnitInfo.priceWholesale || itemUnitInfo.priceRetail || newRetail)
+              : Number(itemUnitInfo.priceRetail || newRetail);
+            item.isCustomPrice = false;
+          }
+        });
+
+        renderCartSummary();
+        if (typeof renderProductsTable === 'function') await renderProductsTable();
+        closeModal('editCartPriceModal');
+        await recordAuditLog(
+          'Edit Harga Modal & Jual (Kasir -> DB)',
+          `Memperbarui "${updatedProd.name}" (${uInfo.name || 'Pcs'}) di database: Modal Rp ${oldCost.toLocaleString('id-ID')} -> Rp ${baseCostPerUnit.toLocaleString('id-ID')}, Jual Eceran Rp ${oldRetail.toLocaleString('id-ID')} -> Rp ${newRetail.toLocaleString('id-ID')}, Grosir Rp ${validWholesale.toLocaleString('id-ID')}.`
+        );
+        if (typeof renderAuditLogsTable === 'function') renderAuditLogsTable();
+        showCustomAlert(
+          'Harga Tersimpan ke Database!',
+          `"${updatedProd.name}" diperbarui: Modal Rp ${validCost.toLocaleString('id-ID')}, Eceran Rp ${newRetail.toLocaleString('id-ID')}, Grosir Rp ${validWholesale.toLocaleString('id-ID')}.`,
+          'warning'
+        );
+      } else if (index >= 0 && currentCart[index]) {
+        currentCart[index].price = newRetail;
         currentCart[index].isCustomPrice = true;
         renderCartSummary();
         closeModal('editCartPriceModal');
-        await recordAuditLog('Ubah Harga Jual (Custom Price)', `Mengubah harga jual "${prodName}" di keranjang dari Rp ${oldPrice.toLocaleString('id-ID')} menjadi Rp ${newPrice.toLocaleString('id-ID')}.`);
-        renderAuditLogsTable();
+        await recordAuditLog('Ubah Harga Jual (Custom Cart)', `Mengubah harga jual sementara "${targetProd.name}" di keranjang dari Rp ${oldRetail.toLocaleString('id-ID')} menjadi Rp ${newRetail.toLocaleString('id-ID')}.`);
+        if (typeof renderAuditLogsTable === 'function') renderAuditLogsTable();
+      } else {
+        showCustomAlert('Centang Simpan ke Database', 'Karena barang tidak sedang di keranjang, centang "Simpan permanen ke Database Produk" untuk menyimpan perubahan.', 'warning');
       }
     }
 
@@ -9782,8 +10085,9 @@
           </div>
           <div class="col-span-1 text-center">${unitControlHTML}</div>
           <div class="col-span-1 text-right">
-            <button type="button" onclick="openEditCartPrice(${idx})" title="Klik untuk Ubah Harga (F7)" class="font-mono font-bold text-slate-800 hover:text-red-600 underline decoration-dotted cursor-pointer">
-              ${item.price.toLocaleString('id-ID')}
+            <button type="button" onclick="openEditCartPrice(${idx})" title="Klik untuk Edit Harga Modal &amp; Harga Jual (F7)" class="inline-flex items-center gap-1 font-mono font-bold text-slate-800 hover:text-indigo-700 underline decoration-dotted cursor-pointer">
+              <span>${item.price.toLocaleString('id-ID')}</span>
+              <i class="fa-solid fa-pen text-[9px] text-indigo-500"></i>
             </button>
           </div>
           <div class="col-span-1 flex justify-center">
@@ -18980,7 +19284,7 @@ function focusPosDiscountInput() {
 
 function openLastCartItemPriceModal() {
   if (currentCart.length === 0) {
-    showCustomAlert('Keranjang Kosong', 'Tambahkan barang ke keranjang terlebih dahulu untuk mengubah harga (F7).', 'warning');
+    openEditCartPrice(-1);
     return;
   }
   openEditCartPrice(currentCart.length - 1);
