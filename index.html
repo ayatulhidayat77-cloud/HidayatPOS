@@ -1105,7 +1105,7 @@
     <main class="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 flex flex-col min-h-0 overflow-y-auto">
 
       <!-- ================= 0. DASHBOARD VIEW ================= -->
-      <section id="tab-dashboard" class="tab-content flex-1 hidden flex-col space-y-5">
+      <section id="tab-dashboard" class="tab-content flex-1 hidden flex flex-col space-y-5">
         <div class="tab-inner-title-block hidden">
           <h2 class="text-xl font-black text-slate-800">Dashboard Toko Hidayat POS</h2>
           <p class="text-xs text-slate-500">Ringkasan performa penjualan dan status kedaluwarsa stok toko.</p>
@@ -1434,6 +1434,10 @@
                     <i class="fa-solid fa-box-open text-[10px]"></i>
                     <span>+ Barang Baru</span>
                   </button>
+                  <button type="button" id="btnCartBarQuickRestock" onclick="openPosQuickRestockModal()" title="Tambah stok barang langsung dari keranjang kasir" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border bg-sky-600 hover:bg-sky-700 text-white border-sky-700 shadow-2xs transition">
+                    <i class="fa-solid fa-cubes-stacked text-[10px]"></i>
+                    <span>+ Tambah Stok</span>
+                  </button>
                   <div class="flex items-center gap-1 text-slate-600">
                     <span>Subtotal:</span>
                     <span id="cartSubtotal" class="font-extrabold text-slate-900">Rp 0</span>
@@ -1490,6 +1494,15 @@
                     <span>+ BARANG BARU</span>
                   </span>
                   <span class="text-[9px] font-mono font-bold text-emerald-100 bg-emerald-700/70 px-1.5 py-0.5 rounded">CEPAT</span>
+                </button>
+
+                <!-- Sidebar Action Button: TAMBAH STOK BARANG CEPAT -->
+                <button type="button" id="btnPosSidebarQuickRestock" onclick="openPosQuickRestockModal()" class="w-full px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold text-[11px] flex items-center justify-between shadow-sm transition">
+                  <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-cubes-stacked text-sky-100"></i>
+                    <span>+ TAMBAH STOK</span>
+                  </span>
+                  <span class="text-[9px] font-mono font-bold text-sky-100 bg-sky-700/70 px-1.5 py-0.5 rounded">STOK</span>
                 </button>
 
                 <!-- Sidebar Action Button: EDIT HARGA MULTISATUAN (SIMPAN KE DATABASE) -->
@@ -1559,7 +1572,7 @@
       </section>
 
       <!-- ================= 1.5. KALTULATOR TUTUP KASIR VIEW ================= -->
-      <section id="tab-cashclose" class="tab-content flex-1 hidden flex-col space-y-4">
+      <section id="tab-cashclose" class="tab-content flex-1 hidden flex flex-col space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
           <div class="tab-inner-title-block hidden">
             <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
@@ -3324,11 +3337,14 @@
             <p class="text-xs text-emerald-100 mt-0.5">Semua transaksi kasir, stok, dan laporan tersimpan instan di IndexedDB lokal tanpa butuh internet. Perubahan otomatis disinkronkan ke Cloud saat koneksi tersedia.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap flex-shrink-0">
-            <button type="button" onclick="triggerCloudAutoSyncNow(true)" id="btnCloudSyncPushNow" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black shadow-sm flex items-center gap-1.5 transition">
+            <button type="button" onclick="triggerCloudAutoSyncNow(true, true)" id="btnCloudSyncPushNow" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black shadow-sm flex items-center gap-1.5 transition">
               <i class="fa-solid fa-arrows-rotate"></i><span>Sync Sekarang</span>
             </button>
-            <button type="button" onclick="pullCloudSnapshotNow(true)" id="btnCloudSyncPullNow" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-extrabold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-cloud-arrow-down"></i><span>Tarik dari Cloud</span>
+            <button type="button" onclick="forcePushFullToCloud()" title="Unggah seluruh data perangkat ini sebagai sumber utama di Cloud" class="px-3 py-2 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 text-white border border-emerald-200/40 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-cloud-arrow-up"></i><span>Jadikan Sumber Utama</span>
+            </button>
+            <button type="button" onclick="forceMirrorFromCloud()" title="Samakan 100% data perangkat ini persis dengan data di Cloud" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-clone"></i><span>Samakan Persis dari Cloud</span>
             </button>
           </div>
         </div>
@@ -3428,6 +3444,7 @@
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Resolusi Konflik</label>
                 <select id="csConflictPolicy" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500">
                   <option value="smart_merge" selected>Smart Merge (Anti-Duplikat)</option>
+                  <option value="cloud_mirror">Identik Penuh dari Cloud (Mirror)</option>
                   <option value="last_write_wins">Terbaru Menang (Timestamp)</option>
                 </select>
               </div>
@@ -3780,6 +3797,84 @@
   </div>
 
   <!-- Add/Edit Product Modal (UPDATED WITH SCROLL / AUTO-FULLSCREEN, CAMERA PHOTO CAPTURE & DYNAMIC MULTI-UNIT) -->
+  
+  <!-- MODAL TAMBAH STOK BARANG CEPAT DARI KERANJANG KASIR -->
+  <div id="posQuickRestockModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92dvh]">
+      <div class="bg-gradient-to-r from-sky-700 to-indigo-700 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-cubes-stacked text-amber-300"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-black text-sm sm:text-base leading-tight truncate">Tambah Stok Barang Cepat</h3>
+            <p class="text-[11px] text-sky-100 truncate">Langsung dari Keranjang Kasir • Otomatis tercatat di Log Stok &amp; Sync</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePosQuickRestockModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center flex-shrink-0 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-600 mb-1">Cari Barang (Nama / SKU / Scan Barcode)</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="posRestockSearchInput" oninput="filterPosRestockProductList(this.value)" placeholder="Ketik nama barang atau scan barcode..." class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <div id="posRestockSearchResults" class="mt-1.5 max-h-36 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/70"></div>
+        </div>
+
+        <input type="hidden" id="posRestockProductId" value="">
+        <div id="posRestockSelectedBox" class="hidden rounded-2xl bg-sky-50 border border-sky-200 p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div id="posRestockSelectedName" class="font-black text-xs sm:text-sm text-sky-950 truncate">-</div>
+            <span id="posRestockSelectedSku" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white text-sky-700 border border-sky-200 flex-shrink-0">-</span>
+          </div>
+          <div class="text-xs text-sky-800 flex items-center justify-between flex-wrap gap-2">
+            <span>Stok Saat Ini: <b id="posRestockCurrentStock" class="text-sky-950">0</b></span>
+            <span class="text-emerald-700 font-extrabold">Stok Baru: <b id="posRestockPreviewStock">0</b></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-600 mb-1">Jumlah Tambah Stok (+)</label>
+            <input type="number" id="posRestockQtyInput" min="0.01" step="any" value="1" oninput="updatePosRestockPreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-600 mb-1">Satuan Masuk</label>
+            <select id="posRestockUnitSelect" onchange="updatePosRestockPreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="1">Pcs (x1)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[10px] font-bold text-slate-500">Cepat:</span>
+          <button type="button" onclick="setPosRestockQuickQty(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-extrabold transition">+1</button>
+          <button type="button" onclick="setPosRestockQuickQty(5)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-extrabold transition">+5</button>
+          <button type="button" onclick="setPosRestockQuickQty(10)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-extrabold transition">+10</button>
+          <button type="button" onclick="setPosRestockQuickQty(24)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-extrabold transition">+24</button>
+          <button type="button" onclick="setPosRestockQuickQty(50)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-extrabold transition">+50</button>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-600 mb-1">Catatan (Opsional)</label>
+          <input type="text" id="posRestockNoteInput" placeholder="Contoh: Barang baru datang dari supplier / restok etalase" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closePosQuickRestockModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">Batal</button>
+        <button type="button" onclick="submitPosQuickRestock()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-check"></i><span>Simpan Tambah Stok</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="productModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-2 sm:p-4">
     <div id="productModalCard" class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
       
@@ -7091,7 +7186,17 @@
            try { localStorage.removeItem('pos_loggedInUser'); } catch (err) {}
          }
       } else {
-         // Pre-render POS and Cart even before login so the POS & Cart panel are ready immediately
+         // Pastikan currentUser aktif (default Admin) agar Dashboard, Tutup Kasir, dan semua menu langsung berjalan
+         try {
+           const allUsers = await getAll('users');
+           const defaultUser = (Array.isArray(allUsers) && allUsers.length > 0)
+             ? (allUsers.find(u => u.role === 'admin') || allUsers[0])
+             : { id: 1, name: 'Admin', role: 'admin' };
+           currentUser = defaultUser;
+           setUser(defaultUser, false);
+         } catch (e) {
+           currentUser = { id: 1, name: 'Admin', role: 'admin' };
+         }
          switchTab('pos');
          await renderPosProducts();
          await populatePosCategories();
@@ -7734,13 +7839,14 @@
     }
 
     async function initCashClosingView() {
-      if (!currentUser) return;
+      const activeCashier = currentUser || { name: 'Kasir Admin', role: 'admin' };
       const toggleEl = document.getElementById('toggleAutoCashCloseMidnight');
       if (toggleEl) toggleEl.checked = isAutoCashCloseEnabled();
 
-      await checkAndRunMidnightAutoCashClose(null, 'init_view');
+      try { await checkAndRunMidnightAutoCashClose(null, 'init_view'); } catch (e) {}
 
-      document.getElementById('cashCloseCashierName').innerText = `Kasir: ${currentUser.name}`;
+      const nameEl = document.getElementById('cashCloseCashierName');
+      if (nameEl) nameEl.innerText = `Kasir: ${activeCashier.name}`;
       const now = new Date();
       const nowStr = now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
       document.getElementById('cashCloseDateText').innerText = `Tanggal: ${nowStr}`;
@@ -8041,7 +8147,7 @@
     }
 
     async function renderTabIfDirty(tabId, force = false) {
-      if (!currentUser || !tabId) return;
+      if (!tabId) return;
       const fn = _LAZY_TAB_RENDERERS[tabId];
       if (!fn) return;
       if (!force && !_dirtyTabs.has(tabId)) return;
@@ -8563,7 +8669,8 @@
       }
       _activeTabId = tabId;
       if (typeof renderTabIfDirty === 'function') {
-        renderTabIfDirty(tabId);
+        const forceRefreshTab = (tabId === 'dashboard' || tabId === 'cashclose');
+        renderTabIfDirty(tabId, forceRefreshTab);
       } else if (tabId === 'cashclose' && typeof initCashClosingView === 'function') {
         initCashClosingView();
       }
@@ -10279,7 +10386,11 @@
           </div>
           <div class="col-span-3 min-w-0 pr-2">
             <div class="font-extrabold text-slate-800 truncate" title="${item.product.name}">${item.product.name}</div>
-            ${item.isCustomPrice ? '<span class="text-[9px] text-amber-600 font-bold">(Harga Custom)</span>' : ''}
+            <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+              <span class="text-[9px] font-bold ${(Number(item.product.stock) || 0) <= 5 ? 'text-rose-600' : 'text-slate-400'}">Stok: ${(Number(item.product.stock) || 0).toLocaleString('id-ID')} ${item.product.baseUnit || 'Pcs'}</span>
+              <button type="button" onclick="openPosQuickRestockModal(${item.product.id})" title="Tambah stok barang ini sekarang" class="px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[9px] font-extrabold transition">+Stok</button>
+              ${item.isCustomPrice ? '<span class="text-[9px] text-amber-600 font-bold">(Harga Custom)</span>' : ''}
+            </div>
           </div>
           <div class="col-span-2 flex items-center justify-center gap-1">
             <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-700 rounded-md font-black text-xs flex items-center justify-center border border-slate-200 transition">-</button>
@@ -16234,7 +16345,7 @@ async function collectFullDatabaseSnapshot(compactImages = true) {
     syncedAt: new Date().toISOString(),
     senderDeviceId: typeof lanNetworkConfig !== 'undefined' ? lanNetworkConfig.deviceId : 'DEV-LOCAL',
     senderDeviceName: typeof lanNetworkConfig !== 'undefined' ? lanNetworkConfig.deviceName : 'Perangkat POS',
-    deletedProductSkus: [],
+    deletedProductSkus: (typeof getDeletedProductSkuTombstones === 'function') ? getDeletedProductSkuTombstones() : [],
     replaceProducts: false,
     products: products,
     transactions: await getAll('transactions'),
@@ -16845,6 +16956,7 @@ async function applyDatabaseSnapshotToIndexedDB(snapshot, customMergeMode = null
         });
       }
     }
+    if (typeof invalidateAllStoreCaches === 'function') invalidateAllStoreCaches();
     await loadStoreSettings();
     await renderAll();
   } finally {
@@ -16854,6 +16966,141 @@ async function applyDatabaseSnapshotToIndexedDB(snapshot, customMergeMode = null
 
 
 
+
+/* ================= HELPER TOAST & ESCAPE HTML (OFFLINE-FIRST CLOUD SYNC) ================= */
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showToast(message, type = 'info') {
+  try {
+    let container = document.getElementById('hidayatGlobalToastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'hidayatGlobalToastContainer';
+      container.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:min(92vw,360px);pointer-events:none;';
+      document.body.appendChild(container);
+    }
+    const palette = {
+      success: 'background:#065f46;color:#ecfdf5;border:1px solid #10b981;',
+      error:   'background:#9f1239;color:#fff1f2;border:1px solid #f43f5e;',
+      warning: 'background:#92400e;color:#fffbeb;border:1px solid #f59e0b;',
+      info:    'background:#1e293b;color:#f8fafc;border:1px solid #475569;'
+    };
+    const toast = document.createElement('div');
+    toast.style.cssText = (palette[type] || palette.info) + 'padding:10px 14px;border-radius:12px;font-size:12px;font-weight:700;box-shadow:0 10px 25px rgba(0,0,0,0.22);pointer-events:auto;transition:opacity 0.25s ease,transform 0.25s ease;line-height:1.4;';
+    toast.textContent = String(message || '');
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(6px)';
+      setTimeout(() => toast.remove(), 260);
+    }, 3400);
+  } catch (e) {}
+}
+
+const DELETED_SKU_TOMBSTONES_KEY = 'hidayat_pos_deleted_skus_v1';
+
+function getDeletedProductSkuTombstones() {
+  try {
+    const raw = localStorage.getItem(DELETED_SKU_TOMBSTONES_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function recordDeletedProductSkuTombstone(sku) {
+  const norm = String(sku || '').trim().toLowerCase();
+  if (!norm) return;
+  try {
+    const list = new Set(getDeletedProductSkuTombstones());
+    list.add(norm);
+    localStorage.setItem(DELETED_SKU_TOMBSTONES_KEY, JSON.stringify(Array.from(list).slice(-500)));
+  } catch (e) {}
+}
+
+function clearDeletedProductSkuTombstone(sku) {
+  const norm = String(sku || '').trim().toLowerCase();
+  if (!norm) return;
+  try {
+    const list = getDeletedProductSkuTombstones().filter(s => s !== norm);
+    localStorage.setItem(DELETED_SKU_TOMBSTONES_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+
+function _toArraySafe(val) {
+  if (Array.isArray(val)) return val.filter(v => v !== null && v !== undefined);
+  if (val && typeof val === 'object') return Object.values(val).filter(v => v !== null && v !== undefined);
+  return [];
+}
+
+function _normalizeSnapshotFromCloud(rawSnap) {
+  if (!rawSnap || typeof rawSnap !== 'object') return null;
+  const stores = ['products', 'transactions', 'suppliers', 'customers', 'purchases', 'debts', 'stock_logs', 'audit_logs', 'users', 'settings'];
+  const norm = { ...rawSnap };
+  stores.forEach(s => {
+    norm[s] = _toArraySafe(rawSnap[s]);
+  });
+  norm.deletedProductSkus = _toArraySafe(rawSnap.deletedProductSkus);
+  return norm;
+}
+
+async function replaceAllIndexedDBWithCloudSnapshot(rawSnap) {
+  const snap = _normalizeSnapshotFromCloud(rawSnap);
+  if (!snap || !db) return false;
+  const prevFlag = isApplyingExternalSync;
+  isApplyingExternalSync = true;
+  try {
+    if (snap.localSettings && typeof applyLocalSettingsFromSync === 'function') {
+      applyLocalSettingsFromSync(snap.localSettings);
+    }
+    const stores = ['products', 'transactions', 'suppliers', 'customers', 'purchases', 'debts', 'stock_logs', 'audit_logs', 'users', 'settings'];
+    for (const sName of stores) {
+      if (!db.objectStoreNames.contains(sName)) continue;
+      const items = sName === 'products'
+        ? snap.products.map(p => (typeof expandProductFromCloud === 'function') ? expandProductFromCloud(p) : p)
+        : snap[sName];
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(sName, 'readwrite');
+          const store = tx.objectStore(sName);
+          store.clear();
+          items.forEach(item => {
+            try { if (item && typeof item === 'object') store.put(item); } catch (e) {}
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+    if (typeof invalidateAllStoreCaches === 'function') invalidateAllStoreCaches();
+    await loadStoreSettings();
+    if (typeof renderAll === 'function') await renderAll();
+    return true;
+  } finally {
+    isApplyingExternalSync = prevFlag;
+  }
+}
+
+async function mergeDatabaseSnapshots(snapshot, opts = {}) {
+  const normSnap = _normalizeSnapshotFromCloud(snapshot);
+  if (!normSnap) return false;
+  const policy = opts.forceMirror ? 'cloud_mirror' : (offlineCloudSyncState?.config?.conflictPolicy || 'smart_merge');
+  if (policy === 'cloud_mirror') {
+    return await replaceAllIndexedDBWithCloudSnapshot(normSnap);
+  }
+  if (typeof applyDatabaseSnapshotToIndexedDB === 'function') {
+    const mode = (policy === 'last_write_wins') ? 'replace_newer' : 'smart_sku';
+    await applyDatabaseSnapshotToIndexedDB(normSnap, mode);
+    return true;
+  }
+  return false;
+}
 
 /* ================= 12. ARSITEKTUR OFFLINE-FIRST + AUTO-SYNC (INDEXEDDB + CLOUD) ================= */
 const CLOUD_SYNC_CONFIG_KEY = 'hidayat_pos_offline_cloud_sync_cfg_v1';
@@ -17056,6 +17303,9 @@ async function enqueueOfflineSyncMutation(opType, storeName, payload) {
 }
 
 function _buildCloudRequestHeaders(cfg) {
+  if (cfg.providerMode === 'firebase_rtdb') {
+    return { 'Content-Type': 'application/json' };
+  }
   const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
   if (cfg.apiKey && cfg.apiKey.trim()) {
     const token = cfg.apiKey.trim();
@@ -17075,9 +17325,13 @@ function _resolveCloudEndpointUrl(cfg, action = 'push') {
   if (!isValidHttpsCloudUrl(base)) return '';
   if (cfg.providerMode === 'firebase_rtdb') {
     const clean = base.replace(/\/+$/, '');
-    const storeSlug = encodeURIComponent(cfg.storeId || 'hidayat-store');
-    if (clean.endsWith('.json')) return clean;
-    return `${clean}/hidayat_pos/${storeSlug}.json`;
+    const storeSlug = encodeURIComponent((cfg.storeId || 'hidayat-store').replace(/[.#$\[\]\/]/g, '_'));
+    let fullUrl = clean.endsWith('.json') ? clean : `${clean}/hidayat_pos/${storeSlug}.json`;
+    if (cfg.apiKey && cfg.apiKey.trim()) {
+      const sep = fullUrl.includes('?') ? '&' : '?';
+      fullUrl += `${sep}auth=${encodeURIComponent(cfg.apiKey.trim())}`;
+    }
+    return fullUrl;
   }
   const u = new URL(base);
   if (cfg.storeId) u.searchParams.set('storeId', cfg.storeId);
@@ -17085,7 +17339,7 @@ function _resolveCloudEndpointUrl(cfg, action = 'push') {
   return u.toString();
 }
 
-async function triggerCloudAutoSyncNow(showFeedback = false) {
+async function triggerCloudAutoSyncNow(showFeedback = false, forcePush = false) {
   const cfg = offlineCloudSyncState.config;
   if (offlineCloudSyncState.isSyncing) return false;
 
@@ -17110,18 +17364,62 @@ async function triggerCloudAutoSyncNow(showFeedback = false) {
   await updateCloudSyncStatusIndicators();
 
   try {
+    const url = _resolveCloudEndpointUrl(cfg, 'push');
+    const shouldPush = forcePush === true || forcePush === 'overwrite_cloud' || outbox.length > 0;
+
+    // 1. Pull terlebih dahulu dari Cloud (kecuali saat user sengaja memilih 'Jadikan Sumber Utama / overwrite_cloud')
+    let remotePulled = false;
+    if (forcePush !== 'overwrite_cloud') {
+      try {
+        const pullUrl = _resolveCloudEndpointUrl(cfg, 'pull');
+        const pullCtrl = new AbortController();
+        const pullTimer = setTimeout(() => pullCtrl.abort(), 12000);
+        const pullRes = await fetch(pullUrl, {
+          method: 'GET',
+          headers: cfg.providerMode === 'firebase_rtdb' ? undefined : _buildCloudRequestHeaders(cfg),
+          signal: pullCtrl.signal
+        });
+        clearTimeout(pullTimer);
+        if (pullRes.ok) {
+          const existingRemote = await pullRes.json();
+          const remoteTs = existingRemote && existingRemote.pushedAt ? String(existingRemote.pushedAt) : '';
+          const existingSnap = existingRemote && (existingRemote.snapshot || (existingRemote.products || existingRemote.transactions ? existingRemote : null));
+          const isNewRemote = existingSnap && (!remoteTs || remoteTs !== cfg.lastRemotePushedAt || showFeedback);
+          if (isNewRemote && typeof mergeDatabaseSnapshots === 'function') {
+            await mergeDatabaseSnapshots(existingSnap, { silent: true });
+            cfg.lastRemotePushedAt = remoteTs || new Date().toISOString();
+            remotePulled = true;
+          }
+        }
+      } catch (pullErr) {}
+    }
+
+    // Jika tidak ada perubahan lokal (outbox kosong) dan bukan forcePush, cukup Pull-Only agar tidak menimpa perangkat lain!
+    if (!shouldPush) {
+      cfg.lastSyncAt = new Date().toISOString();
+      await persistCloudSyncConfig();
+      if (remotePulled) {
+        addCloudSyncLog('Pembaruan data terbaru dari Cloud berhasil digabungkan ke IndexedDB.', 'success');
+        if (showFeedback) showToast('Data terbaru dari Cloud berhasil disinkronkan!', 'success');
+      } else if (showFeedback) {
+        showToast('Data lokal sudah sama dengan Cloud.', 'info');
+      }
+      return true;
+    }
+
+    // 2. Push snapshot terbaru (hasil gabungan) ke Cloud
     const snapshot = (typeof collectFullDatabaseSnapshot === 'function')
       ? await collectFullDatabaseSnapshot()
       : null;
 
-    const url = _resolveCloudEndpointUrl(cfg, 'push');
+    const nowPushedAt = new Date().toISOString();
     const method = (cfg.providerMode === 'firebase_rtdb') ? 'PUT' : 'POST';
     const bodyPayload = {
       protocol: 'hidayat-pos-offline-first-v1',
       storeId: cfg.storeId || 'hidayat-store-utama',
       deviceId: cfg.deviceId,
       conflictPolicy: cfg.conflictPolicy || 'smart_merge',
-      pushedAt: new Date().toISOString(),
+      pushedAt: nowPushedAt,
       operations: outbox,
       snapshot: snapshot
     };
@@ -17140,22 +17438,12 @@ async function triggerCloudAutoSyncNow(showFeedback = false) {
       throw new Error(`HTTP ${res.status} ${res.statusText || ''}`.trim());
     }
 
-    let remoteData = null;
-    try { remoteData = await res.json(); } catch (e) {}
-
-    // Clear synced operations from IndexedDB outbox
     if (outbox.length > 0) {
       await idbDeleteOutboxKeys(outbox.map(o => o.opId));
     }
 
-    // If server returned a remote snapshot, smart-merge back into IndexedDB
-    const remoteSnap = remoteData && (remoteData.snapshot || (remoteData.products && remoteData.transactions ? remoteData : null));
-    if (remoteSnap && typeof mergeDatabaseSnapshots === 'function') {
-      await mergeDatabaseSnapshots(remoteSnap, { silent: true });
-      if (typeof renderAll === 'function') await renderAll();
-    }
-
-    cfg.lastSyncAt = new Date().toISOString();
+    cfg.lastSyncAt = nowPushedAt;
+    cfg.lastRemotePushedAt = nowPushedAt;
     offlineCloudSyncState.backoffMs = 0;
     await persistCloudSyncConfig();
     addCloudSyncLog(`Sinkronisasi Cloud berhasil (${outbox.length} perubahan terkirim).`, 'success');
@@ -17170,6 +17458,62 @@ async function triggerCloudAutoSyncNow(showFeedback = false) {
     addCloudSyncLog(`Sync tertunda (data aman di IndexedDB): ${errMsg}`, 'error');
     if (showFeedback) showToast(`Gagal sync Cloud: ${errMsg}. Data tetap aman di IndexedDB.`, 'error');
     return false;
+  } finally {
+    offlineCloudSyncState.isSyncing = false;
+    await updateCloudSyncStatusIndicators();
+    if (_activeTabId === 'cloudsync') renderCloudSyncTab();
+  }
+}
+
+async function forcePushFullToCloud() {
+  const ok = await showConfirmModal(
+    'Unggah seluruh database perangkat ini ke Cloud sebagai Sumber Utama? Setelah selesai, klik "Samakan Persis dari Cloud" di perangkat lain agar semua perangkat 100% identik.',
+    'Jadikan Perangkat Ini Sumber Utama'
+  );
+  if (!ok) return;
+  await triggerCloudAutoSyncNow(true, 'overwrite_cloud');
+}
+
+async function forceMirrorFromCloud() {
+  const cfg = offlineCloudSyncState.config;
+  if (!isValidHttpsCloudUrl(cfg.endpointUrl)) {
+    showToast('Masukkan URL Endpoint Cloud HTTPS terlebih dahulu.', 'warning');
+    return;
+  }
+  const ok = await showConfirmModal(
+    'Data lokal di perangkat ini akan diganti 100% persis mengikuti data terbaru di Cloud (menghapus selisih & data bawaan). Lanjutkan?',
+    'Samakan Persis dari Cloud'
+  );
+  if (!ok) return;
+
+  offlineCloudSyncState.isSyncing = true;
+  await updateCloudSyncStatusIndicators();
+  try {
+    const url = _resolveCloudEndpointUrl(cfg, 'pull');
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 15000);
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: cfg.providerMode === 'firebase_rtdb' ? undefined : _buildCloudRequestHeaders(cfg),
+      signal: controller.signal
+    });
+    clearTimeout(t);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const snap = data && (data.snapshot || (data.products || data.transactions ? data : null));
+    if (!snap) throw new Error('Belum ada data snapshot di Cloud. Klik "Jadikan Sumber Utama" dulu di Perangkat 1.');
+
+    await replaceAllIndexedDBWithCloudSnapshot(snap);
+    await idbClearOutbox();
+    cfg.lastSyncAt = new Date().toISOString();
+    cfg.lastRemotePushedAt = (data && data.pushedAt) ? String(data.pushedAt) : cfg.lastSyncAt;
+    await persistCloudSyncConfig();
+    addCloudSyncLog('Berhasil menyamakan 100% database lokal persis mengikuti Cloud.', 'success');
+    showToast('Data perangkat ini sekarang 100% identik dengan Cloud!', 'success');
+  } catch (err) {
+    const msg = err && err.name === 'AbortError' ? 'Timeout koneksi Cloud' : (err?.message || 'Gagal menarik data Cloud');
+    addCloudSyncLog(`Gagal samakan dari Cloud: ${msg}`, 'error');
+    showToast(`Gagal samakan dari Cloud: ${msg}`, 'error');
   } finally {
     offlineCloudSyncState.isSyncing = false;
     await updateCloudSyncStatusIndicators();
@@ -17482,6 +17826,205 @@ function toggleProdUtilityDropdown(e) {
 function closeProdUtilityDropdown() {
   const menu = document.getElementById('prodUtilityDropdownMenu');
   if (menu) menu.classList.add('hidden');
+}
+
+
+/* ================= FITUR TAMBAH STOK BARANG CEPAT DI KERANJANG KASIR ================= */
+let _posRestockSelectedProduct = null;
+
+async function openPosQuickRestockModal(preselectProductId = null) {
+  const modal = document.getElementById('posQuickRestockModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+
+  const searchInput = document.getElementById('posRestockSearchInput');
+  const qtyInput = document.getElementById('posRestockQtyInput');
+  const noteInput = document.getElementById('posRestockNoteInput');
+  if (qtyInput) qtyInput.value = '1';
+  if (noteInput) noteInput.value = '';
+
+  const products = (typeof getProductsCached === 'function') ? await getProductsCached() : await getAll('products');
+  if (preselectProductId !== null && preselectProductId !== undefined) {
+    const target = products.find(p => String(p.id) === String(preselectProductId));
+    if (target) {
+      selectPosRestockProduct(target);
+      if (searchInput) searchInput.value = target.name || '';
+      await filterPosRestockProductList(target.name || '');
+      if (qtyInput) { qtyInput.focus(); qtyInput.select(); }
+      return;
+    }
+  }
+
+  _posRestockSelectedProduct = null;
+  document.getElementById('posRestockProductId').value = '';
+  document.getElementById('posRestockSelectedBox')?.classList.add('hidden');
+  if (searchInput) {
+    searchInput.value = '';
+    searchInput.focus();
+  }
+  await filterPosRestockProductList('');
+}
+
+function closePosQuickRestockModal() {
+  document.getElementById('posQuickRestockModal')?.classList.add('hidden');
+}
+
+async function filterPosRestockProductList(query = '') {
+  const listEl = document.getElementById('posRestockSearchResults');
+  if (!listEl) return;
+  const products = (typeof getProductsCached === 'function') ? await getProductsCached() : await getAll('products');
+  const q = String(query || '').trim().toLowerCase();
+
+  let matched = products;
+  if (q) {
+    matched = products.filter(p =>
+      String(p.name || '').toLowerCase().includes(q) ||
+      String(p.sku || '').toLowerCase().includes(q) ||
+      String(p.unit2Sku || '').toLowerCase().includes(q) ||
+      String(p.unit3Sku || '').toLowerCase().includes(q)
+    );
+  }
+  if (q && matched.length === 1 && (String(matched[0].sku || '').toLowerCase() === q)) {
+    selectPosRestockProduct(matched[0]);
+  }
+
+  const top = matched.slice(0, 25);
+  if (!top.length) {
+    listEl.innerHTML = '<div class="p-3 text-center text-xs text-slate-400">Barang tidak ditemukan.</div>';
+    return;
+  }
+  listEl.innerHTML = top.map(p => {
+    const isSel = _posRestockSelectedProduct && String(_posRestockSelectedProduct.id) === String(p.id);
+    return `
+      <button type="button" onclick="selectPosRestockProductById(${p.id})" class="w-full text-left px-3 py-2 flex items-center justify-between gap-2 hover:bg-sky-50 transition ${isSel ? 'bg-sky-100/80' : ''}">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(p.name)}</div>
+          <div class="text-[10px] font-mono text-slate-500">${escapeHtml(p.sku || '-')}</div>
+        </div>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-black flex-shrink-0 ${(Number(p.stock) || 0) <= 5 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+          Stok: ${(Number(p.stock) || 0).toLocaleString('id-ID')} ${escapeHtml(p.baseUnit || 'Pcs')}
+        </span>
+      </button>
+    `;
+  }).join('');
+}
+
+async function selectPosRestockProductById(prodId) {
+  const products = (typeof getProductsCached === 'function') ? await getProductsCached() : await getAll('products');
+  const target = products.find(p => String(p.id) === String(prodId));
+  if (target) {
+    selectPosRestockProduct(target);
+    const qtyInput = document.getElementById('posRestockQtyInput');
+    if (qtyInput) { qtyInput.focus(); qtyInput.select(); }
+  }
+}
+
+function selectPosRestockProduct(prod) {
+  _posRestockSelectedProduct = prod;
+  document.getElementById('posRestockProductId').value = String(prod.id);
+  document.getElementById('posRestockSelectedBox')?.classList.remove('hidden');
+  const nameEl = document.getElementById('posRestockSelectedName');
+  const skuEl = document.getElementById('posRestockSelectedSku');
+  if (nameEl) nameEl.innerText = prod.name || '-';
+  if (skuEl) skuEl.innerText = prod.sku || '-';
+
+  const unitSel = document.getElementById('posRestockUnitSelect');
+  if (unitSel) {
+    const units = (typeof getAllUnitsOfProduct === 'function')
+      ? getAllUnitsOfProduct(prod)
+      : [{ name: prod.baseUnit || 'Pcs', qty: 1 }];
+    unitSel.innerHTML = units.map(u => {
+      const mult = Number(u.qty) || 1;
+      const base = prod.baseUnit || 'Pcs';
+      const label = mult > 1 ? `${u.name} (1 = ${mult} ${base})` : `${u.name} (Satuan Dasar)`;
+      return `<option value="${mult}" data-unit-name="${escapeHtml(u.name)}">${escapeHtml(label)}</option>`;
+    }).join('');
+  }
+  updatePosRestockPreview();
+}
+
+function setPosRestockQuickQty(val) {
+  const inp = document.getElementById('posRestockQtyInput');
+  if (inp) {
+    inp.value = String(val);
+    updatePosRestockPreview();
+  }
+}
+
+function updatePosRestockPreview() {
+  if (!_posRestockSelectedProduct) return;
+  const curStock = Number(_posRestockSelectedProduct.stock) || 0;
+  const addQty = Math.max(0, parseFloat(document.getElementById('posRestockQtyInput')?.value || '0') || 0);
+  const mult = Math.max(1, parseFloat(document.getElementById('posRestockUnitSelect')?.value || '1') || 1);
+  const totalAddBase = addQty * mult;
+  const baseUnit = _posRestockSelectedProduct.baseUnit || 'Pcs';
+
+  const curEl = document.getElementById('posRestockCurrentStock');
+  const prevEl = document.getElementById('posRestockPreviewStock');
+  if (curEl) curEl.innerText = `${curStock.toLocaleString('id-ID')} ${baseUnit}`;
+  if (prevEl) prevEl.innerText = `${(curStock + totalAddBase).toLocaleString('id-ID')} ${baseUnit} (+${totalAddBase.toLocaleString('id-ID')})`;
+}
+
+async function submitPosQuickRestock() {
+  if (!_posRestockSelectedProduct) {
+    showToast('Pilih barang terlebih dahulu.', 'warning');
+    return;
+  }
+  const addQty = parseFloat(document.getElementById('posRestockQtyInput')?.value || '0') || 0;
+  if (addQty <= 0) {
+    showToast('Jumlah tambah stok harus lebih dari 0.', 'warning');
+    return;
+  }
+  const unitSel = document.getElementById('posRestockUnitSelect');
+  const mult = Math.max(1, parseFloat(unitSel?.value || '1') || 1);
+  const unitName = unitSel?.selectedOptions?.[0]?.dataset?.unitName || _posRestockSelectedProduct.baseUnit || 'Pcs';
+  const totalAddBase = addQty * mult;
+  const noteRaw = document.getElementById('posRestockNoteInput')?.value?.trim() || '';
+
+  const products = await getAll('products', true);
+  const freshProd = products.find(p => String(p.id) === String(_posRestockSelectedProduct.id)) || _posRestockSelectedProduct;
+  const stockBefore = Number(freshProd.stock) || 0;
+  const stockAfter = stockBefore + totalAddBase;
+
+  const updatedProd = {
+    ...freshProd,
+    stock: stockAfter,
+    updatedAt: new Date().toISOString()
+  };
+
+  await putItem('products', updatedProd);
+
+  try {
+    await putItem('stock_logs', {
+      productId: updatedProd.id,
+      sku: updatedProd.sku || '',
+      productName: updatedProd.name || '',
+      type: 'in',
+      qtyChange: totalAddBase,
+      stockBefore: stockBefore,
+      stockAfter: stockAfter,
+      unit: unitName,
+      note: noteRaw || `Tambah stok cepat di Kasir (+${addQty} ${unitName})`,
+      cashier: (currentUser && currentUser.name) ? currentUser.name : 'Kasir Admin',
+      timestamp: new Date().toISOString()
+    });
+  } catch (e) {}
+
+  if (Array.isArray(currentCart)) {
+    currentCart.forEach(ci => {
+      if (ci && ci.product && String(ci.product.id) === String(updatedProd.id)) {
+        ci.product = { ...ci.product, stock: stockAfter };
+      }
+    });
+  }
+
+  if (typeof invalidateProductsCache === 'function') invalidateProductsCache();
+  if (typeof renderCartSummary === 'function') renderCartSummary();
+  if (typeof renderPosProducts === 'function') await renderPosProducts();
+  if (typeof updateExpiryNotifications === 'function') await updateExpiryNotifications();
+
+  closePosQuickRestockModal();
+  showToast(`Stok "${updatedProd.name}" ditambah +${totalAddBase.toLocaleString('id-ID')} ${updatedProd.baseUnit || 'Pcs'} (Total: ${stockAfter.toLocaleString('id-ID')})`, 'success');
 }
 
 async function initOfflineFirstCloudSync() {
