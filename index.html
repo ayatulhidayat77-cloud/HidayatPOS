@@ -941,10 +941,10 @@
         <!-- Contextual Quick Actions for Active Sidebar Menu + Toggle Default Header Menu -->
         <div id="headerActiveMenuQuickActions" class="flex items-center flex-wrap gap-1.5">
           <div id="headerDynamicActionButtons" class="flex items-center flex-wrap gap-1.5"></div>
-          <button type="button" id="btnHeaderCloudSync" onclick="switchTab('cloudsync')" title="Status Offline-First (IndexedDB) &amp; Cloud Auto-Sync" class="bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100 border border-emerald-300/40 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
-            <i id="headerCloudSyncIcon" class="fa-solid fa-cloud-arrow-up text-emerald-300"></i>
-            <span id="headerCloudSyncLabel" class="hidden sm:inline text-[11px]">IndexedDB</span>
-            <span id="headerCloudSyncQueueBadge" class="px-1.5 py-0.5 bg-white/20 rounded-full text-[10px] font-black">0</span>
+          <button type="button" id="btnHeaderLanSync" onclick="switchTab('lansync')" title="Status Sinkronisasi Jaringan Lokal (LAN / Wi-Fi)" class="bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100 border border-emerald-300/40 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            <i id="headerLanSyncIcon" class="fa-solid fa-network-wired text-emerald-300"></i>
+            <span id="headerLanSyncLabel" class="hidden sm:inline text-[11px]">Sync LAN</span>
+            <span id="headerLanSyncQueueBadge" class="px-1.5 py-0.5 bg-white/20 rounded-full text-[10px] font-black">0</span>
           </button>
           <button type="button" id="btnToggleDefaultHeaderMenu" onclick="toggleDefaultHeaderMenuVisibility()" title="Tampilkan / Sembunyikan Menu Utilitas Header" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border border-white/25 shadow-sm transition">
             <i id="iconToggleDefaultHeaderMenu" class="fa-solid fa-sliders text-amber-300"></i>
@@ -1072,10 +1072,10 @@
           <span class="truncate">User &amp; Hak Akses</span>
         </button>
 
-        <button onclick="switchTab('cloudsync')" id="nav-cloudsync" class="nav-btn w-full flex items-center space-x-2.5 md:space-x-3 px-2.5 py-2 md:px-3 md:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition text-left">
-          <i class="fa-solid fa-cloud-arrow-up w-5 text-center text-sm md:text-lg text-emerald-600"></i>
-          <span class="truncate">Cloud Auto-Sync</span>
-          <span id="navCloudSyncBadge" class="ml-auto bg-emerald-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">Lokal</span>
+        <button onclick="switchTab('lansync')" id="nav-lansync" class="nav-btn w-full flex items-center space-x-2.5 md:space-x-3 px-2.5 py-2 md:px-3 md:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition text-left">
+          <i class="fa-solid fa-network-wired w-5 text-center text-sm md:text-lg text-emerald-600"></i>
+          <span class="truncate">Sinkronisasi LAN</span>
+          <span id="navLanSyncBadge" class="ml-auto bg-emerald-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">LAN</span>
         </button>
 
         <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn admin-only w-full flex items-center space-x-2.5 md:space-x-3 px-2.5 py-2 md:px-3 md:py-2.5 rounded-xl font-semibold text-xs md:text-sm text-slate-600 hover:bg-slate-100">
@@ -1088,8 +1088,8 @@
           <button type="button" onclick="openLocalDiskStorageModal(); setMobileNavGridOpen(false, false)" class="w-full text-left px-2.5 py-1.5 text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg flex items-center gap-1.5">
             <i class="fa-solid fa-hard-drive"></i> <span class="truncate">Drive D: Auto-Save</span>
           </button>
-          <button type="button" onclick="switchTab('cloudsync'); setMobileNavGridOpen(false, false)" class="w-full text-left px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-cloud-arrow-up"></i> <span class="truncate">Cloud Auto-Sync</span>
+          <button type="button" onclick="switchTab('lansync'); setMobileNavGridOpen(false, false)" class="w-full text-left px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-network-wired"></i> <span class="truncate">Sinkronisasi LAN</span>
           </button>
         </div>
       </nav>
@@ -1880,21 +1880,21 @@
           </div>
         </div>
 
-        <!-- STATUS BAR OFFLINE-FIRST & CLOUD AUTO-SYNC -->
-        <div id="historyCloudSyncBar" class="mb-3 px-3 py-2 rounded-xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <!-- STATUS BAR SINKRONISASI JARINGAN LOKAL (LAN / WI-FI) -->
+        <div id="historyLanSyncBar" class="mb-3 px-3 py-2 rounded-xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="historyCloudSyncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
+            <span id="historyLanSyncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
             <div class="min-w-0">
-              <span id="historyCloudSyncStatusText" class="font-extrabold text-emerald-900">Offline-First Aktif (IndexedDB)</span>
-              <span id="historyCloudSyncSubText" class="text-[11px] text-emerald-700 ml-1.5">Antrean: 0</span>
+              <span id="historyLanSyncStatusText" class="font-extrabold text-emerald-900">Jaringan Lokal (LAN / Wi-Fi) Siap</span>
+              <span id="historyLanSyncSubText" class="text-[11px] text-emerald-700 ml-1.5">Perangkat: 0 • Antrean: 0</span>
             </div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="triggerCloudAutoSyncNow(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
-              <i class="fa-solid fa-rotate"></i><span>Sync Cloud</span>
+            <button type="button" onclick="triggerLanSyncNow(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
+              <i class="fa-solid fa-rotate"></i><span>Sync LAN</span>
             </button>
-            <button type="button" onclick="switchTab('cloudsync')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold flex items-center gap-1 transition">
-              <i class="fa-solid fa-sliders"></i><span>Pengaturan Sync</span>
+            <button type="button" onclick="switchTab('lansync')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold flex items-center gap-1 transition">
+              <i class="fa-solid fa-network-wired"></i><span>Pengaturan LAN</span>
             </button>
           </div>
         </div>
@@ -3324,27 +3324,30 @@
         </div>
       </section>
 
-      <!-- ================= 12. OFFLINE-FIRST & CLOUD AUTO-SYNC (INDEXEDDB + CLOUD) ================= -->
-      <section id="tab-cloudsync" class="tab-content flex-1 hidden flex-col space-y-4">
+      <!-- ================= 12. SINKRONISASI JARINGAN LOKAL (LAN / WI-FI) ================= -->
+      <section id="tab-lansync" class="tab-content flex-1 hidden flex-col space-y-4">
         <!-- Hero Banner -->
         <div class="bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-black uppercase tracking-wider">Arsitektur Offline-First</span>
-              <span id="cloudSyncHeroConnBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-200/40 text-[10px] font-black">Online</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-black uppercase tracking-wider">100% Jaringan Lokal (Tanpa Cloud)</span>
+              <span id="lanSyncHeroConnBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-200/40 text-[10px] font-black">Siap di Wi-Fi / LAN</span>
             </div>
-            <h2 class="text-base sm:text-lg font-black mt-1.5">IndexedDB Lokal + Cloud Auto-Sync</h2>
-            <p class="text-xs text-emerald-100 mt-0.5">Semua transaksi kasir, stok, dan laporan tersimpan instan di IndexedDB lokal tanpa butuh internet. Perubahan otomatis disinkronkan ke Cloud saat koneksi tersedia.</p>
+            <h2 class="text-base sm:text-lg font-black mt-1.5 flex items-center gap-2">
+              <i class="fa-solid fa-network-wired text-amber-300"></i>
+              <span>Sinkronisasi Jaringan Lokal (Wi-Fi / LAN)</span>
+            </h2>
+            <p class="text-xs text-emerald-100 mt-0.5">Sinkronkan data produk, stok, transaksi kasir, pelanggan, dan laporan antar perangkat yang terhubung ke router Wi-Fi / LAN yang sama secara langsung tanpa biaya server cloud.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap flex-shrink-0">
-            <button type="button" onclick="triggerCloudAutoSyncNow(true, true)" id="btnCloudSyncPushNow" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black shadow-sm flex items-center gap-1.5 transition">
+            <button type="button" onclick="triggerLanSyncNow(true, true)" id="btnLanSyncPushNow" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black shadow-sm flex items-center gap-1.5 transition">
               <i class="fa-solid fa-arrows-rotate"></i><span>Sync Sekarang</span>
             </button>
-            <button type="button" onclick="forcePushFullToCloud()" title="Unggah seluruh data perangkat ini sebagai sumber utama di Cloud" class="px-3 py-2 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 text-white border border-emerald-200/40 text-xs font-extrabold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-cloud-arrow-up"></i><span>Jadikan Sumber Utama</span>
+            <button type="button" onclick="forcePushFullToLan()" title="Kirim seluruh data perangkat ini ke semua perangkat di jaringan lokal" class="px-3 py-2 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 text-white border border-emerald-200/40 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-upload"></i><span>Kirim Semua (Induk)</span>
             </button>
-            <button type="button" onclick="forceMirrorFromCloud()" title="Samakan 100% data perangkat ini persis dengan data di Cloud" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-extrabold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-clone"></i><span>Samakan Persis dari Cloud</span>
+            <button type="button" onclick="forceMirrorFromLan()" title="Minta dan samakan 100% data perangkat ini dengan Kasir Induk di LAN" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-clone"></i><span>Samakan dari Induk</span>
             </button>
           </div>
         </div>
@@ -3353,29 +3356,29 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
             <div class="flex items-center justify-between text-xs text-slate-500 font-bold">
-              <span>Status Koneksi</span>
-              <i class="fa-solid fa-signal text-emerald-600"></i>
+              <span>Status Jaringan Lokal</span>
+              <i class="fa-solid fa-wifi text-emerald-600"></i>
             </div>
-            <div id="csKpiConnStatus" class="text-base font-black text-slate-800 mt-1">Online</div>
-            <div id="csKpiModeSub" class="text-[11px] text-slate-500 mt-0.5">Mode: Lokal (IndexedDB)</div>
+            <div id="lanKpiConnStatus" class="text-base font-black text-slate-800 mt-1">Channel Lokal Aktif</div>
+            <div id="lanKpiModeSub" class="text-[11px] text-slate-500 mt-0.5 truncate">Grup: TOKO-LAN-01</div>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
             <div class="flex items-center justify-between text-xs text-slate-500 font-bold">
-              <span>Database Lokal (IndexedDB)</span>
-              <i class="fa-solid fa-database text-indigo-600"></i>
+              <span>Perangkat Terhubung</span>
+              <i class="fa-solid fa-laptop-mobile text-indigo-600"></i>
             </div>
-            <div id="csKpiLocalRecords" class="text-base font-black text-slate-800 mt-1">0 Data</div>
-            <div id="csKpiLocalBreakdown" class="text-[11px] text-slate-500 mt-0.5 truncate">Produk: 0 • Transaksi: 0</div>
+            <div id="lanKpiPeerCount" class="text-base font-black text-indigo-700 mt-1">0 Perangkat</div>
+            <div id="lanKpiPeerSub" class="text-[11px] text-slate-500 mt-0.5 truncate">Peran: Kasir Utama (Induk)</div>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
             <div class="flex items-center justify-between text-xs text-slate-500 font-bold">
-              <span>Antrean Sync (Outbox)</span>
-              <i class="fa-solid fa-layer-group text-amber-500"></i>
+              <span>Database &amp; Antrean Lokal</span>
+              <i class="fa-solid fa-database text-amber-500"></i>
             </div>
-            <div id="csKpiPendingCount" class="text-base font-black text-amber-600 mt-1">0 Antrean</div>
-            <div id="csKpiPendingSub" class="text-[11px] text-slate-500 mt-0.5">Tersimpan aman di IndexedDB</div>
+            <div id="lanKpiPendingCount" class="text-base font-black text-amber-600 mt-1">0 Antrean</div>
+            <div id="lanKpiLocalBreakdown" class="text-[11px] text-slate-500 mt-0.5 truncate">Produk: 0 • Transaksi: 0</div>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
@@ -3383,115 +3386,232 @@
               <span>Sinkronisasi Terakhir</span>
               <i class="fa-solid fa-clock-rotate-left text-teal-600"></i>
             </div>
-            <div id="csKpiLastSync" class="text-sm font-black text-slate-800 mt-1">Belum Pernah</div>
-            <div id="csKpiDeviceId" class="text-[11px] text-slate-500 mt-0.5 font-mono truncate">ID: -</div>
+            <div id="lanKpiLastSync" class="text-sm font-black text-slate-800 mt-1">Belum Pernah</div>
+            <div id="lanKpiDeviceId" class="text-[11px] text-slate-500 mt-0.5 font-mono truncate">ID: -</div>
           </div>
         </div>
 
-        <!-- Main Config + Manual Snapshot Grid -->
+        <!-- Main Configuration + Peers Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <!-- Cloud Endpoint Configuration -->
-          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
-              <div>
-                <h3 class="text-sm font-black text-slate-800 flex items-center gap-2">
-                  <i class="fa-solid fa-cloud text-emerald-600"></i> Konfigurasi Endpoint Cloud Auto-Sync
-                </h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">Hubungkan ke REST API HTTPS (Cloudflare Worker, Supabase, Firebase, atau API Cloud Anda). Kosongkan jika hanya menggunakan Offline IndexedDB.</p>
+          <!-- Left: Identity + Connection Modes -->
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
+            <!-- Identitas Perangkat & Grup LAN -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
+                <div>
+                  <h3 class="text-sm font-black text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-router text-emerald-600"></i> Identitas &amp; Grup Jaringan Lokal (LAN)
+                  </h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Gunakan <b>Kode Grup LAN</b> yang sama di semua HP/Laptop kasir agar data terenkripsi &amp; saling mengenali.</p>
+                </div>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                  <input type="checkbox" id="lanAutoSyncEnabled" class="w-4 h-4 accent-emerald-600 rounded" checked>
+                  <span class="text-xs font-extrabold text-emerald-800">Auto-Sync LAN</span>
+                </label>
               </div>
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
-                <input type="checkbox" id="csAutoSyncEnabled" class="w-4 h-4 accent-emerald-600 rounded">
-                <span class="text-xs font-extrabold text-emerald-800">Auto-Sync Aktif</span>
-              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Perangkat Ini</label>
+                  <input type="text" id="lanDeviceName" placeholder="contoh: Kasir Utama / HP Admin" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran Perangkat di Toko</label>
+                  <select id="lanDeviceRole" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500">
+                    <option value="host">Kasir Utama (Induk / Host)</option>
+                    <option value="cashier">Kasir 2 / Perangkat Cabang</option>
+                    <option value="admin">Admin Gudang / HP Pemilik</option>
+                    <option value="scanner">HP Barcode Scanner Remote</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Kode Grup LAN (Room Key &amp; Enkripsi)</label>
+                  <input type="text" id="lanRoomCode" placeholder="contoh: TOKO-LAN-01" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono uppercase focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Resolusi Konflik Data</label>
+                  <select id="lanConflictPolicy" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500">
+                    <option value="smart_merge" selected>Smart Merge (Gabung Anti-Duplikat)</option>
+                    <option value="host_mirror">Identik Penuh dari Induk (Mirror)</option>
+                    <option value="last_write_wins">Terbaru Menang (Timestamp)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap pt-0.5">
+                <button type="button" onclick="saveLanSyncConfigFromUI()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-floppy-disk"></i><span>Simpan Pengaturan</span>
+                </button>
+                <button type="button" onclick="pingLanPeersNow()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-satellite-dish"></i><span>Cari Perangkat LAN</span>
+                </button>
+                <button type="button" onclick="showLanRoomPairingQr()" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-qrcode"></i><span>QR Grup LAN</span>
+                </button>
+                <button type="button" onclick="clearLanSyncOutboxConfirm()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-broom"></i><span>Bersihkan Antrean</span>
+                </button>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Provider / Format Cloud</label>
-                <select id="csProviderMode" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500">
-                  <option value="custom_rest">Custom HTTPS REST API (JSON)</option>
-                  <option value="firebase_rtdb">Firebase Realtime DB (.json)</option>
-                  <option value="supabase_rest">Supabase REST / Edge Function</option>
-                  <option value="cloudflare_worker">Cloudflare Worker / KV / D1</option>
-                </select>
+            <!-- Sub-Tab Selector for LAN Connection Methods -->
+            <div class="border-t border-slate-100 pt-3">
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl flex-wrap">
+                <button type="button" id="lanModeBtn-p2p" onclick="switchLanModePanel('p2p')" class="lan-mode-btn flex-1 min-w-[130px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-link"></i><span>P2P Wi-Fi Langsung</span>
+                </button>
+                <button type="button" id="lanModeBtn-hub" onclick="switchLanModePanel('hub')" class="lan-mode-btn flex-1 min-w-[130px] px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-server"></i><span>Server Hub LAN</span>
+                </button>
+                <button type="button" id="lanModeBtn-scanner" onclick="switchLanModePanel('scanner')" class="lan-mode-btn flex-1 min-w-[130px] px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-barcode"></i><span>HP Scanner Remote</span>
+                </button>
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">ID Toko / Cabang (Store Key)</label>
-                <input type="text" id="csStoreId" placeholder="contoh: toko-hidayat-pusat" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500">
-              </div>
-            </div>
 
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">URL Endpoint Cloud (Wajib HTTPS)</label>
-              <input type="url" id="csEndpointUrl" placeholder="https://api-toko-anda.workers.dev/pos-sync" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500">
-            </div>
+              <!-- PANEL A: WebRTC P2P Direct LAN -->
+              <div id="lanModePanel-p2p" class="lan-mode-panel mt-3 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2">
+                  <div class="text-[11px] text-emerald-900">
+                    <b>P2P Wi-Fi / LAN Langsung (WebRTC):</b> Hubungkan 2 perangkat di Wi-Fi yang sama <b>tanpa internet &amp; tanpa instal server</b>.
+                  </div>
+                  <span id="webrtcConnStatusPill" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-black">Belum Terhubung</span>
+                </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">API Key / Bearer Token (Opsional)</label>
-                <input type="password" id="csApiKey" placeholder="Token rahasia (opsional)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Interval Auto-Sync</label>
-                <select id="csIntervalSec" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500">
-                  <option value="15">Setiap 15 Detik</option>
-                  <option value="30" selected>Setiap 30 Detik</option>
-                  <option value="60">Setiap 1 Menit</option>
-                  <option value="300">Setiap 5 Menit</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Resolusi Konflik</label>
-                <select id="csConflictPolicy" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500">
-                  <option value="smart_merge" selected>Smart Merge (Anti-Duplikat)</option>
-                  <option value="cloud_mirror">Identik Penuh dari Cloud (Mirror)</option>
-                  <option value="last_write_wins">Terbaru Menang (Timestamp)</option>
-                </select>
-              </div>
-            </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" onclick="createWebRtcLanOffer()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-tower-broadcast"></i><span>1. Buat Kode Offer (Host)</span>
+                  </button>
+                  <button type="button" onclick="openBarcodeScanner('webrtcToken')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-camera"></i><span>Scan QR Token</span>
+                  </button>
+                  <button type="button" onclick="acceptWebRtcLanOfferOrAnswer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-check-double"></i><span>2. Proses Offer / Answer</span>
+                  </button>
+                  <button type="button" onclick="disconnectWebRtcLan()" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-link-slash"></i><span>Putuskan</span>
+                  </button>
+                </div>
 
-            <div class="flex items-center gap-2 flex-wrap pt-1">
-              <button type="button" onclick="saveCloudSyncConfigFromUI()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-floppy-disk"></i><span>Simpan Konfigurasi</span>
-              </button>
-              <button type="button" onclick="testCloudSyncEndpoint()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-plug-circle-check"></i><span>Uji Koneksi Cloud</span>
-              </button>
-              <button type="button" onclick="clearCloudSyncOutboxConfirm()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-broom"></i><span>Bersihkan Antrean</span>
-              </button>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                  <div class="md:col-span-8 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <label class="text-[11px] font-bold text-slate-600">Kode Token Pairing P2P (Offer / Answer)</label>
+                      <button type="button" onclick="copyWebRtcToken()" class="text-[11px] font-extrabold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Salin Token
+                      </button>
+                    </div>
+                    <textarea id="webrtcTokenTextarea" rows="4" placeholder="Klik 'Buat Kode Offer (Host)' di Kasir Utama, lalu salin/scan QR ke Kasir 2. Di Kasir 2 klik 'Proses Offer / Answer' lalu kirim balik kode Answer ke Kasir Utama." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-[11px] font-mono bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500"></textarea>
+                  </div>
+                  <div class="md:col-span-4 flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-xl p-2.5 min-h-[126px]">
+                    <div id="webrtcQrContainer" class="flex items-center justify-center text-[11px] text-slate-400 text-center">
+                      QR Token muncul di sini
+                    </div>
+                    <span id="webrtcQrHint" class="text-[10px] text-slate-500 mt-1 text-center">Arahkan kamera perangkat lain</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL B: Server Hub LAN Offline (Router Wi-Fi Multi-Perangkat) -->
+              <div id="lanModePanel-hub" class="lan-mode-panel hidden mt-3 space-y-3">
+                <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2 text-[11px] text-indigo-900">
+                  <b>Server Hub LAN Offline (Untuk 3+ Perangkat di 1 Router Wi-Fi):</b> Jalankan script ringan <code class="bg-white px-1 rounded border">HidayatPOS_LAN_Hub_Server.js</code> di 1 komputer kasir utama, lalu masukkan alamat IP lokalnya di perangkat lain.
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Alamat IP &amp; Port Server Hub LAN</label>
+                    <input type="text" id="lanHubAddressInput" placeholder="contoh: 192.168.1.10:8787" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-indigo-500">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Interval Sinkronisasi</label>
+                    <select id="lanHubIntervalSec" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white focus:ring-2 focus:ring-indigo-500">
+                      <option value="5">Setiap 5 Detik</option>
+                      <option value="10" selected>Setiap 10 Detik</option>
+                      <option value="30">Setiap 30 Detik</option>
+                      <option value="60">Setiap 1 Menit</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" onclick="connectLanHubServer()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-plug"></i><span>Hubungkan Hub LAN</span>
+                  </button>
+                  <button type="button" onclick="testLanHubServer()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-stethoscope"></i><span>Uji Koneksi</span>
+                  </button>
+                  <button type="button" onclick="disconnectLanHubServer()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-power-off"></i><span>Putuskan</span>
+                  </button>
+                  <button type="button" onclick="downloadLanHubServerScript()" class="ml-auto px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-download"></i><span>Unduh Script Hub (Node.js)</span>
+                  </button>
+                </div>
+                <div id="lanHubStatusNote" class="text-[11px] text-slate-500">Status Hub LAN: Belum terhubung.</div>
+              </div>
+
+              <!-- PANEL C: Remote Barcode Scanner HP -> Kasir -->
+              <div id="lanModePanel-scanner" class="lan-mode-panel hidden mt-3 space-y-3">
+                <div class="bg-teal-50/70 border border-teal-200 rounded-xl px-3 py-2 text-[11px] text-teal-900">
+                  <b>HP Barcode Scanner Remote:</b> Jadikan HP di jaringan Wi-Fi yang sama sebagai pemindai barcode nirkabel. Setiap barang yang di-scan otomatis masuk ke keranjang Kasir Utama!
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="text" id="lanRemoteBarcodeInput" placeholder="Ketik atau scan barcode / SKU barang..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendRemoteBarcodeToLanCashier();}" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-teal-500">
+                  <button type="button" onclick="openBarcodeScanner('lanRemote')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-camera"></i><span>Scan Kamera HP</span>
+                  </button>
+                  <button type="button" onclick="sendRemoteBarcodeToLanCashier()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-paper-plane"></i><span>Kirim ke Kasir</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Offline Snapshot & Backup Companion -->
-          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col justify-between space-y-3">
-            <div class="space-y-2.5">
-              <h3 class="text-sm font-black text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2">
-                <i class="fa-solid fa-hard-drive text-indigo-600"></i> Sinkronisasi Cadangan &amp; Offline Penuh
-              </h3>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Aplikasi tetap berjalan <b>100% normal tanpa internet</b>. Seluruh perubahan disimpan di <b>IndexedDB</b> dan diantrekan otomatis pada Outbox lokal. Anda juga dapat mengekspor atau menggabungkan snapshot database secara manual.
-              </p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="exportOfflineSyncSnapshotFile()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                  <i class="fa-solid fa-file-export"></i><span>Ekspor Snapshot JSON</span>
+          <!-- Right: Connected Peers & Offline Backup -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <!-- Connected LAN Devices -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2.5 flex-1">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <h3 class="text-sm font-black text-slate-800 flex items-center gap-2">
+                  <i class="fa-solid fa-desktop text-emerald-600"></i> Perangkat di Jaringan Lokal
+                </h3>
+                <button type="button" onclick="pingLanPeersNow()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+                  <i class="fa-solid fa-rotate"></i> Segarkan
                 </button>
-                <label class="px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
-                  <i class="fa-solid fa-file-import"></i><span>Impor &amp; Gabung JSON</span>
-                  <input type="file" id="csImportSnapshotInput" accept=".json,application/json" class="hidden" onchange="importOfflineSyncSnapshotFile(event)">
-                </label>
               </div>
-              <button type="button" onclick="openLocalDiskStorageModal()" class="w-full px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                <i class="fa-solid fa-folder-open"></i><span>Atur Auto-Save Folder Lokal (Drive D:)</span>
-              </button>
+              <div id="lanPeersListContainer" class="space-y-2 max-h-52 overflow-y-auto pr-0.5">
+                <div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                  Belum ada perangkat lain terdeteksi.<br>Buka tab lain di browser ini atau hubungkan lewat P2P Wi-Fi / Hub LAN.
+                </div>
+              </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
-              <div class="font-extrabold text-slate-700 flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-info text-emerald-600"></i> Kontrak API Cloud (JSON)
+            <!-- Offline Snapshot & Backup Companion -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2.5">
+              <h3 class="text-sm font-black text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2">
+                <i class="fa-solid fa-hard-drive text-indigo-600"></i> Cadangan &amp; Pairing Offline
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="exportOfflineSyncSnapshotFile()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-solid fa-file-export"></i><span>Ekspor JSON</span>
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <i class="fa-solid fa-file-import"></i><span>Impor &amp; Gabung</span>
+                  <input type="file" id="lanImportSnapshotInput" accept=".json,application/json" class="hidden" onchange="importOfflineSyncSnapshotFile(event)">
+                </label>
               </div>
-              <div><b>Push Outbox:</b> <code class="bg-white px-1 rounded border">POST</code> payload <code class="bg-white px-1 rounded border">{ storeId, deviceId, operations[], snapshot }</code></div>
-              <div><b>Pull Cloud:</b> <code class="bg-white px-1 rounded border">GET ?storeId=...</code> mengembalikan objek snapshot untuk digabung otomatis ke IndexedDB.</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="openBarcodeScanner('lanJoinQr')" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-solid fa-qrcode"></i><span>Scan QR Grup LAN</span>
+                </button>
+                <button type="button" onclick="openLocalDiskStorageModal()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-solid fa-folder-open"></i><span>Drive D: Auto-Save</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3503,11 +3623,11 @@
               <h3 class="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-1.5">
                 <i class="fa-solid fa-list-check text-amber-500"></i> Antrean Perubahan Lokal (IndexedDB Outbox)
               </h3>
-              <button type="button" onclick="renderCloudSyncTab()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+              <button type="button" onclick="renderLanSyncTab()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
                 <i class="fa-solid fa-rotate"></i> Muat Ulang
               </button>
             </div>
-            <div class="overflow-x-auto max-h-60 overflow-y-auto border border-slate-200 rounded-xl flex-1">
+            <div class="overflow-x-auto max-h-56 overflow-y-auto border border-slate-200 rounded-xl flex-1">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-slate-100 text-slate-600 font-extrabold uppercase text-[10px] sticky top-0">
                   <tr>
@@ -3517,7 +3637,7 @@
                     <th class="p-2.5 border-b text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody id="csOutboxTableBody" class="divide-y divide-slate-100">
+                <tbody id="lanOutboxTableBody" class="divide-y divide-slate-100">
                   <tr><td colspan="4" class="p-4 text-center text-slate-400">Tidak ada antrean tertunda.</td></tr>
                 </tbody>
               </table>
@@ -3527,11 +3647,11 @@
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col">
             <div class="flex items-center justify-between gap-2 mb-2.5">
               <h3 class="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-1.5">
-                <i class="fa-solid fa-terminal text-emerald-600"></i> Log Aktivitas Sinkronisasi
+                <i class="fa-solid fa-terminal text-emerald-600"></i> Log Aktivitas Sinkronisasi LAN
               </h3>
-              <span id="csEngineStatePill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black">Siap</span>
+              <span id="lanEngineStatePill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black">Siap</span>
             </div>
-            <div class="overflow-x-auto max-h-60 overflow-y-auto border border-slate-200 rounded-xl flex-1">
+            <div class="overflow-x-auto max-h-56 overflow-y-auto border border-slate-200 rounded-xl flex-1">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-slate-100 text-slate-600 font-extrabold uppercase text-[10px] sticky top-0">
                   <tr>
@@ -3539,8 +3659,8 @@
                     <th class="p-2.5 border-b">Aktivitas</th>
                   </tr>
                 </thead>
-                <tbody id="csActivityLogBody" class="divide-y divide-slate-100">
-                  <tr><td colspan="2" class="p-4 text-center text-slate-400">Belum ada aktivitas sinkronisasi.</td></tr>
+                <tbody id="lanActivityLogBody" class="divide-y divide-slate-100">
+                  <tr><td colspan="2" class="p-4 text-center text-slate-400">Belum ada aktivitas sinkronisasi LAN.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -7152,8 +7272,8 @@
       startRealtimeClock();
       loadPrayerTimes();
       await updateExpiryNotifications();
-      if (typeof initOfflineFirstCloudSync === 'function') {
-        initOfflineFirstCloudSync().catch(() => {});
+      if (typeof initLocalLanSync === 'function') {
+        initLocalLanSync().catch(() => {});
       }
 
       // Otomatis bersihkan item sisa yang variannya sudah digabungkan ke item induk
@@ -8474,15 +8594,15 @@
           </button>
         `
       },
-      'cloudsync': {
-        title: 'Offline-First & Cloud Auto-Sync',
-        subtitle: 'Penyimpanan utama IndexedDB lokal dengan antrean Outbox & sinkronisasi otomatis ke Cloud.',
-        icon: 'fa-solid fa-cloud-arrow-up',
-        badge: 'IndexedDB + Cloud',
+      'lansync': {
+        title: 'Sinkronisasi Jaringan Lokal (LAN / Wi-Fi)',
+        subtitle: 'Sinkronisasi data POS real-time antar perangkat pada router Wi-Fi / LAN yang sama tanpa cloud.',
+        icon: 'fa-solid fa-network-wired',
+        badge: 'Jaringan Lokal (LAN)',
         headerBg: 'from-emerald-700 to-teal-800',
         actionsHtml: `
-          <button type="button" onclick="triggerCloudAutoSyncNow(true)" class="bg-amber-400 hover:bg-amber-300 text-slate-900 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-arrows-rotate"></i> <span>Sync Sekarang</span>
+          <button type="button" onclick="triggerLanSyncNow(true, true)" class="bg-amber-400 hover:bg-amber-300 text-slate-900 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrows-rotate"></i> <span>Sync LAN</span>
           </button>
         `
       },
@@ -8647,7 +8767,8 @@
     }
 
     function switchTab(tabId, autoCollapseMobile = true) {
-      localStorage.setItem('pos_activeTab', tabId);
+      if (tabId === 'cloudsync') tabId = 'lansync';
+      try { localStorage.setItem('pos_activeTab', tabId); } catch (e) {}
       if (tabId !== 'pos') {
         document.body.classList.remove('pos-fullfit-active');
       } else {
@@ -8660,8 +8781,8 @@
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       const tgt = document.getElementById(`tab-${tabId}`);
       if(tgt) tgt.classList.remove('hidden');
-      if (tabId === 'cloudsync' && typeof renderCloudSyncTab === 'function') {
-        renderCloudSyncTab();
+      if (tabId === 'lansync' && typeof renderLanSyncTab === 'function') {
+        renderLanSyncTab();
       }
       if (tabId === 'pos') {
         if (typeof updatePosHeaderMetadata === 'function') updatePosHeaderMetadata();
@@ -8694,7 +8815,7 @@
           history: 'Riwayat', products: 'Produk/Stok', catalog: 'Katalog Barang', expired: 'Expired Monitor',
           purchases: 'Pembelian (PO)', suppliers: 'Supplier', customers: 'Pelanggan',
           debts: 'Hutang / Piutang', reports: 'Laporan', users: 'Akun User',
-          settings: 'Pengaturan', cloudsync: 'Cloud Auto-Sync', 'active-license': 'Lisensi Aktif'
+          settings: 'Pengaturan', lansync: 'Sinkronisasi LAN', 'active-license': 'Lisensi Aktif'
         };
         mobileActiveEl.innerText = spanText || tabLabels[tabId] || tabId;
       }
@@ -17090,8 +17211,8 @@ async function replaceAllIndexedDBWithCloudSnapshot(rawSnap) {
 async function mergeDatabaseSnapshots(snapshot, opts = {}) {
   const normSnap = _normalizeSnapshotFromCloud(snapshot);
   if (!normSnap) return false;
-  const policy = opts.forceMirror ? 'cloud_mirror' : (offlineCloudSyncState?.config?.conflictPolicy || 'smart_merge');
-  if (policy === 'cloud_mirror') {
+  const policy = opts.forceMirror ? 'host_mirror' : (localLanSyncState?.config?.conflictPolicy || 'smart_merge');
+  if (policy === 'host_mirror' || policy === 'cloud_mirror') {
     return await replaceAllIndexedDBWithCloudSnapshot(normSnap);
   }
   if (typeof applyDatabaseSnapshotToIndexedDB === 'function') {
@@ -17102,29 +17223,40 @@ async function mergeDatabaseSnapshots(snapshot, opts = {}) {
   return false;
 }
 
-/* ================= 12. ARSITEKTUR OFFLINE-FIRST + AUTO-SYNC (INDEXEDDB + CLOUD) ================= */
-const CLOUD_SYNC_CONFIG_KEY = 'hidayat_pos_offline_cloud_sync_cfg_v1';
-const CLOUD_SYNC_LOGS_KEY = 'hidayat_pos_offline_cloud_sync_logs_v1';
+/* ================= 12. SINKRONISASI JARINGAN LOKAL (LAN / WI-FI) ================= */
+const LAN_SYNC_CONFIG_KEY = 'hidayat_pos_local_lan_sync_cfg_v1';
+const LAN_SYNC_LOGS_KEY = 'hidayat_pos_local_lan_sync_logs_v1';
 
-const offlineCloudSyncState = {
+const localLanSyncState = {
   config: {
     deviceId: 'POS-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
-    providerMode: 'custom_rest',
-    storeId: 'hidayat-store-utama',
-    endpointUrl: '',
-    apiKey: '',
+    deviceName: 'Kasir Utama',
+    deviceRole: 'host',
+    roomCode: 'TOKO-LAN-01',
     autoSyncEnabled: true,
-    intervalSec: 30,
     conflictPolicy: 'smart_merge',
-    lastSyncAt: null,
-    lastPullAt: null
+    hubAddress: '',
+    hubIntervalSec: 10,
+    hubConnected: false,
+    lastSyncAt: null
   },
   isSyncing: false,
+  broadcastChannel: null,
+  activeRoomChannelName: '',
+  peers: {},
+  webrtcPc: null,
+  webrtcDc: null,
+  webrtcStatus: 'disconnected',
+  webrtcIncomingChunks: {},
+  hubPollTimer: null,
+  hubLastEventId: 0,
+  heartbeatTimer: null,
   debounceTimer: null,
-  intervalTimer: null,
-  backoffMs: 0,
   logs: []
 };
+
+// Global config alias yang dibaca oleh collectFullDatabaseSnapshot()
+var lanNetworkConfig = localLanSyncState.config;
 
 function _safeLocalStorageGet(key, fallback = null) {
   try { return localStorage.getItem(key) ?? fallback; } catch (e) { return fallback; }
@@ -17133,33 +17265,47 @@ function _safeLocalStorageSet(key, val) {
   try { localStorage.setItem(key, val); } catch (e) {}
 }
 
-function addCloudSyncLog(message, level = 'info') {
+function addLanSyncLog(message, level = 'info') {
   const entry = {
-    time: new Date().toLocaleTimeString('id-ID'),
-    iso: new Date().toISOString(),
+    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
     message: String(message || ''),
     level
   };
-  offlineCloudSyncState.logs.unshift(entry);
-  if (offlineCloudSyncState.logs.length > 40) offlineCloudSyncState.logs.length = 40;
-  _safeLocalStorageSet(CLOUD_SYNC_LOGS_KEY, JSON.stringify(offlineCloudSyncState.logs));
-  renderCloudSyncLogsOnly();
-}
-
-function isValidHttpsCloudUrl(rawUrl) {
-  if (!rawUrl || typeof rawUrl !== 'string') return false;
-  try {
-    const u = new URL(rawUrl.trim());
-    if (u.protocol !== 'https:') return false;
-    const h = u.hostname.toLowerCase();
-    if (h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0' || h.endsWith('.local')) return false;
-    if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(h)) return false;
-    return true;
-  } catch (e) {
-    return false;
+  localLanSyncState.logs.unshift(entry);
+  if (localLanSyncState.logs.length > 50) localLanSyncState.logs.length = 50;
+  _safeLocalStorageSet(LAN_SYNC_LOGS_KEY, JSON.stringify(localLanSyncState.logs));
+  if (document.getElementById('tab-lansync') && !document.getElementById('tab-lansync').classList.contains('hidden')) {
+    renderLanSyncLogsOnly();
   }
 }
 
+function _getRoleLabel(role) {
+  const map = {
+    host: 'Kasir Utama (Induk)',
+    cashier: 'Kasir Cabang',
+    admin: 'Admin / Pemilik',
+    scanner: 'HP Scanner Remote'
+  };
+  return map[role] || 'Perangkat POS';
+}
+
+function _normalizeRoomCode(code) {
+  const clean = String(code || 'TOKO-LAN-01').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  return clean || 'TOKO-LAN-01';
+}
+
+function _buildLanHubUrl(rawAddr, pathSuffix) {
+  let addr = String(rawAddr || '').trim();
+  if (!addr) return '';
+  addr = addr.replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(addr)) {
+    const proto = (typeof location !== 'undefined' && location.protocol === 'https:') ? 'https://' : ('ht' + 'tp://');
+    addr = proto + addr;
+  }
+  return addr + pathSuffix;
+}
+
+/* ---------- IndexedDB Outbox & Meta Helpers ---------- */
 async function idbGetAllOutbox() {
   if (!db || !db.objectStoreNames.contains('sync_outbox')) return [];
   return new Promise((resolve) => {
@@ -17233,405 +17379,959 @@ async function idbLoadSyncMeta(key) {
   });
 }
 
-async function loadCloudSyncConfig() {
+async function loadLanSyncConfig() {
   try {
-    const idbCfg = await idbLoadSyncMeta('config');
+    const idbCfg = await idbLoadSyncMeta('lan_config');
     if (idbCfg && typeof idbCfg === 'object') {
-      offlineCloudSyncState.config = { ...offlineCloudSyncState.config, ...idbCfg };
+      Object.assign(localLanSyncState.config, idbCfg);
     } else {
-      const raw = _safeLocalStorageGet(CLOUD_SYNC_CONFIG_KEY);
-      if (raw) {
-        offlineCloudSyncState.config = { ...offlineCloudSyncState.config, ...JSON.parse(raw) };
-      }
+      const raw = _safeLocalStorageGet(LAN_SYNC_CONFIG_KEY);
+      if (raw) Object.assign(localLanSyncState.config, JSON.parse(raw));
     }
-    const rawLogs = _safeLocalStorageGet(CLOUD_SYNC_LOGS_KEY);
+    localLanSyncState.config.roomCode = _normalizeRoomCode(localLanSyncState.config.roomCode);
+    localLanSyncState.config.hubConnected = false;
+    lanNetworkConfig = localLanSyncState.config;
+
+    const rawLogs = _safeLocalStorageGet(LAN_SYNC_LOGS_KEY);
     if (rawLogs) {
       const parsedLogs = JSON.parse(rawLogs);
-      if (Array.isArray(parsedLogs)) offlineCloudSyncState.logs = parsedLogs.slice(0, 40);
+      if (Array.isArray(parsedLogs)) localLanSyncState.logs = parsedLogs.slice(0, 50);
     }
   } catch (e) {}
 }
 
-async function persistCloudSyncConfig() {
-  _safeLocalStorageSet(CLOUD_SYNC_CONFIG_KEY, JSON.stringify(offlineCloudSyncState.config));
-  await idbSaveSyncMeta('config', offlineCloudSyncState.config);
+async function persistLanSyncConfig() {
+  lanNetworkConfig = localLanSyncState.config;
+  _safeLocalStorageSet(LAN_SYNC_CONFIG_KEY, JSON.stringify(localLanSyncState.config));
+  await idbSaveSyncMeta('lan_config', localLanSyncState.config);
 }
 
-// Unified Database Mutation Hook (Offline-First: IndexedDB Local -> Outbox -> Background Cloud Auto-Sync)
+/* ---------- Mutation Outbox & Instant Local Broadcast ---------- */
 function notifyDatabaseMutation(opType, storeName, payload) {
-  if (typeof isApplyingExternalSync !== 'undefined' && isApplyingExternalSync) return;
-  if (storeName === 'sync_outbox' || storeName === 'sync_meta' || storeName === 'fs_handles' || storeName === 'cloud_vault') return;
-
-  // 1. Trigger Local Disk Auto-Save (Drive D: / Folder Aplikasi) if connected
-  if (typeof scheduleLocalDiskAutoSave === 'function') {
-    try { scheduleLocalDiskAutoSave(); } catch (e) {}
-  }
-
-  // 2. Append deduplicated operation to persistent IndexedDB sync_outbox
-  enqueueOfflineSyncMutation(opType, storeName, payload);
+  if (isApplyingExternalSync) return;
+  if (!storeName || storeName === 'sync_outbox' || storeName === 'sync_meta') return;
+  enqueueLanSyncMutation(opType, storeName, payload).catch(() => {});
 }
 
-async function enqueueOfflineSyncMutation(opType, storeName, payload) {
-  try {
-    const recKey = (payload && (payload.sku || payload.invoiceNo || payload.key || payload.id))
-      ? String(payload.sku || payload.invoiceNo || payload.key || payload.id)
-      : ('rec-' + Date.now());
-    const opId = `${storeName}::${recKey}`;
-    const entry = {
-      opId,
-      storeName,
-      opType: opType === 'delete' ? 'delete' : 'put',
-      recordKey: recKey,
-      payload: payload || null,
-      updatedAt: new Date().toISOString(),
-      retries: 0,
-      status: 'pending',
-      lastError: ''
-    };
-    await idbPutOutbox(entry);
-    await updateCloudSyncStatusIndicators();
+async function enqueueLanSyncMutation(opType, storeName, payload) {
+  const entry = {
+    opId: 'OP-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+    opType: String(opType || 'put'),
+    storeName: String(storeName),
+    payload: payload || null,
+    deviceId: localLanSyncState.config.deviceId,
+    createdAt: new Date().toISOString(),
+    status: 'pending'
+  };
+  await idbPutOutbox(entry);
+  updateLanSyncStatusIndicators();
 
-    // Schedule debounced background auto-sync if configured & online
-    const cfg = offlineCloudSyncState.config;
-    if (cfg.autoSyncEnabled && isValidHttpsCloudUrl(cfg.endpointUrl) && navigator.onLine !== false) {
-      clearTimeout(offlineCloudSyncState.debounceTimer);
-      offlineCloudSyncState.debounceTimer = setTimeout(() => {
-        triggerCloudAutoSyncNow(false);
-      }, 2500);
+  if (localLanSyncState.config.autoSyncEnabled) {
+    sendLanPacket({
+      type: 'lan_mutation',
+      op: entry
+    });
+    if (localLanSyncState.debounceTimer) clearTimeout(localLanSyncState.debounceTimer);
+    localLanSyncState.debounceTimer = setTimeout(() => {
+      if (hasAnyActiveLanTransport() && !localLanSyncState.isSyncing) {
+        triggerLanSyncNow(false);
+      }
+    }, 1800);
+  }
+}
+
+function hasAnyActiveLanTransport() {
+  const peerCount = getActiveLanPeers().length;
+  return peerCount > 0 || (localLanSyncState.webrtcDc && localLanSyncState.webrtcDc.readyState === 'open') || localLanSyncState.config.hubConnected;
+}
+
+function getActiveLanPeers() {
+  const now = Date.now();
+  const list = [];
+  Object.entries(localLanSyncState.peers).forEach(([id, peer]) => {
+    if (peer.transport === 'webrtc' && localLanSyncState.webrtcDc && localLanSyncState.webrtcDc.readyState === 'open') {
+      list.push(peer);
+    } else if (now - (peer.lastSeen || 0) < 45000) {
+      list.push(peer);
+    } else {
+      delete localLanSyncState.peers[id];
+    }
+  });
+  return list;
+}
+
+function registerLanPeer(meta, transport) {
+  if (!meta || !meta.deviceId || meta.deviceId === localLanSyncState.config.deviceId) return;
+  localLanSyncState.peers[meta.deviceId] = {
+    deviceId: meta.deviceId,
+    deviceName: meta.deviceName || 'Perangkat LAN',
+    deviceRole: meta.deviceRole || 'cashier',
+    transport: transport || 'broadcast',
+    lastSeen: Date.now()
+  };
+  updateLanSyncStatusIndicators();
+  if (document.getElementById('tab-lansync') && !document.getElementById('tab-lansync').classList.contains('hidden')) {
+    renderLanPeersList();
+  }
+}
+
+/* ---------- Layer 1: Same-Device / Multi-Tab BroadcastChannel + Storage Fallback ---------- */
+function setupLanBroadcastChannel() {
+  const room = _normalizeRoomCode(localLanSyncState.config.roomCode);
+  const channelName = 'hidayat_pos_lan_v1_' + room;
+  if (localLanSyncState.broadcastChannel && localLanSyncState.activeRoomChannelName === channelName) {
+    return;
+  }
+  try {
+    if (localLanSyncState.broadcastChannel) localLanSyncState.broadcastChannel.close();
+  } catch (e) {}
+
+  localLanSyncState.activeRoomChannelName = channelName;
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      const bc = new BroadcastChannel(channelName);
+      bc.onmessage = (ev) => {
+        handleIncomingLanRawPayload(ev.data, 'broadcast').catch(() => {});
+      };
+      localLanSyncState.broadcastChannel = bc;
+    } catch (e) {
+      localLanSyncState.broadcastChannel = null;
+    }
+  }
+}
+
+function sendLanPacket(packet, opts = {}) {
+  const cfg = localLanSyncState.config;
+  const envelope = Object.assign({
+    senderDeviceId: cfg.deviceId,
+    senderDeviceName: cfg.deviceName,
+    senderRole: cfg.deviceRole,
+    roomCode: _normalizeRoomCode(cfg.roomCode),
+    sentAt: new Date().toISOString()
+  }, packet);
+
+  const rawJson = JSON.stringify(envelope);
+  const encrypted = (typeof encryptLanPayload === 'function')
+    ? encryptLanPayload(rawJson, envelope.roomCode)
+    : rawJson;
+
+  let sentCount = 0;
+
+  if (localLanSyncState.broadcastChannel && !opts.onlyWebRtc) {
+    try {
+      localLanSyncState.broadcastChannel.postMessage(encrypted);
+      sentCount++;
+    } catch (e) {}
+  } else if (!opts.onlyWebRtc) {
+    try {
+      _safeLocalStorageSet('hidayat_pos_lan_bus_' + envelope.roomCode, encrypted);
+      sentCount++;
+    } catch (e) {}
+  }
+
+  if (localLanSyncState.webrtcDc && localLanSyncState.webrtcDc.readyState === 'open') {
+    try {
+      sendChunkedWebRtcPayload(encrypted);
+      sentCount++;
+    } catch (e) {}
+  }
+
+  if (cfg.hubConnected && cfg.hubAddress && !opts.skipHub) {
+    pushPacketToLanHub(envelope).catch(() => {});
+    sentCount++;
+  }
+
+  return sentCount;
+}
+
+function sendChunkedWebRtcPayload(strPayload) {
+  const dc = localLanSyncState.webrtcDc;
+  if (!dc || dc.readyState !== 'open') return;
+  const CHUNK_SIZE = 12000;
+  if (strPayload.length <= CHUNK_SIZE) {
+    dc.send(JSON.stringify({ _wchunk: false, d: strPayload }));
+    return;
+  }
+  const msgId = 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const total = Math.ceil(strPayload.length / CHUNK_SIZE);
+  for (let i = 0; i < total; i++) {
+    dc.send(JSON.stringify({
+      _wchunk: true,
+      id: msgId,
+      i,
+      t: total,
+      d: strPayload.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE)
+    }));
+  }
+}
+
+async function handleIncomingLanRawPayload(rawData, transport = 'broadcast') {
+  if (!rawData) return;
+  const room = _normalizeRoomCode(localLanSyncState.config.roomCode);
+  let msg = null;
+
+  if (typeof rawData === 'string') {
+    msg = (typeof decryptLanPayload === 'function')
+      ? decryptLanPayload(rawData, room)
+      : (() => { try { return JSON.parse(rawData); } catch (e) { return null; } })();
+  } else if (typeof rawData === 'object') {
+    msg = rawData;
+  }
+
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.senderDeviceId === localLanSyncState.config.deviceId) return;
+  if (msg.roomCode && _normalizeRoomCode(msg.roomCode) !== room) return;
+
+  registerLanPeer({
+    deviceId: msg.senderDeviceId,
+    deviceName: msg.senderDeviceName,
+    deviceRole: msg.senderRole
+  }, transport);
+
+  if (msg.type === 'lan_hello' || msg.type === 'lan_ping') {
+    sendLanPacket({ type: 'lan_pong' }, { skipHub: true });
+    return;
+  }
+
+  if (msg.type === 'lan_pong') {
+    return;
+  }
+
+  if (msg.type === 'lan_remote_barcode') {
+    await handleIncomingRemoteBarcodeFromLan(msg.barcode, msg.senderDeviceName);
+    return;
+  }
+
+  if (msg.type === 'lan_request_snapshot') {
+    if (typeof collectFullDatabaseSnapshot === 'function') {
+      const snap = await collectFullDatabaseSnapshot(true);
+      sendLanPacket({
+        type: 'lan_snapshot',
+        forceMirror: Boolean(msg.forceMirror),
+        snapshot: snap
+      });
+      addLanSyncLog(`Mengirim snapshot lengkap ke "${msg.senderDeviceName || 'Perangkat LAN'}".`, 'info');
+    }
+    return;
+  }
+
+  if (msg.type === 'lan_mutation' && msg.op) {
+    await applyIncomingLanMutation(msg.op, msg.senderDeviceName);
+    return;
+  }
+
+  if (msg.type === 'lan_snapshot' && msg.snapshot) {
+    const prevSync = localLanSyncState.isSyncing;
+    localLanSyncState.isSyncing = true;
+    try {
+      await mergeDatabaseSnapshots(msg.snapshot, { forceMirror: Boolean(msg.forceMirror) });
+      localLanSyncState.config.lastSyncAt = new Date().toISOString();
+      await persistLanSyncConfig();
+      if (typeof renderAll === 'function') await renderAll();
+      addLanSyncLog(`Data disinkronkan dari "${msg.senderDeviceName || 'Perangkat LAN'}" (${transport.toUpperCase()}).`, 'success');
+      showToast(`Sinkronisasi LAN diterima dari ${msg.senderDeviceName || 'Perangkat LAN'}`, 'success');
+      updateLanSyncStatusIndicators();
+      if (document.getElementById('tab-lansync') && !document.getElementById('tab-lansync').classList.contains('hidden')) {
+        renderLanSyncTab();
+      }
+    } finally {
+      localLanSyncState.isSyncing = prevSync;
+    }
+  }
+}
+
+async function applyIncomingLanMutation(op, senderName) {
+  if (!db || !op || !op.storeName || !db.objectStoreNames.contains(op.storeName)) return;
+  const prevFlag = isApplyingExternalSync;
+  isApplyingExternalSync = true;
+  try {
+    await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(op.storeName, 'readwrite');
+        const store = tx.objectStore(op.storeName);
+        if (op.opType === 'put' && op.payload && typeof op.payload === 'object') {
+          const obj = (op.storeName === 'products' && typeof expandProductFromCloud === 'function')
+            ? expandProductFromCloud(op.payload)
+            : op.payload;
+          store.put(obj);
+        } else if (op.opType === 'delete' && op.payload && op.payload.key !== undefined) {
+          store.delete(op.payload.key);
+          if (op.storeName === 'products' && op.payload.sku && typeof recordDeletedProductSkuTombstone === 'function') {
+            recordDeletedProductSkuTombstone(op.payload.sku);
+          }
+        } else if (op.opType === 'clear') {
+          store.clear();
+        }
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+    if (typeof invalidateAllStoreCaches === 'function') invalidateAllStoreCaches();
+    if (op.storeName === 'settings') await loadStoreSettings();
+    if (typeof renderAll === 'function') await renderAll();
+    localLanSyncState.config.lastSyncAt = new Date().toISOString();
+    addLanSyncLog(`Perubahan ${op.opType.toUpperCase()} [${op.storeName}] diterima dari "${senderName || 'LAN'}".`, 'success');
+    updateLanSyncStatusIndicators();
+  } finally {
+    isApplyingExternalSync = prevFlag;
+  }
+}
+
+async function handleIncomingRemoteBarcodeFromLan(barcode, senderName) {
+  const cleanCode = String(barcode || '').trim();
+  if (!cleanCode) return;
+  try {
+    if (typeof playScannerBeep === 'function') playScannerBeep();
+    const products = (typeof getProductsCached === 'function') ? await getProductsCached() : await getAll('products');
+    const found = (products || []).find(p =>
+      String(p.sku || '').trim().toLowerCase() === cleanCode.toLowerCase() ||
+      String(p.barcode || '').trim().toLowerCase() === cleanCode.toLowerCase() ||
+      String(p.id || '') === cleanCode
+    );
+    if (found && typeof addToCart === 'function') {
+      addToCart(found, 1);
+      addLanSyncLog(`Remote Scan dari "${senderName || 'HP'}": ${found.name} masuk keranjang.`, 'success');
+      showToast(`Remote Scan (${senderName || 'HP'}): ${found.name} +1`, 'success');
+    } else {
+      addLanSyncLog(`Remote Scan dari "${senderName || 'HP'}": kode "${cleanCode}" tidak ditemukan.`, 'warning');
+      showToast(`Barcode "${cleanCode}" dari ${senderName || 'HP'} tidak ditemukan di produk.`, 'warning');
     }
   } catch (e) {}
 }
 
-function _buildCloudRequestHeaders(cfg) {
-  if (cfg.providerMode === 'firebase_rtdb') {
-    return { 'Content-Type': 'application/json' };
+/* ---------- Layer 2: WebRTC P2P DataChannel (1 Wi-Fi / LAN Tanpa Internet) ---------- */
+function _setWebRtcStatusUI(status, label) {
+  localLanSyncState.webrtcStatus = status;
+  const pill = document.getElementById('webrtcConnStatusPill');
+  if (pill) {
+    pill.textContent = label;
+    pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-black ' + (
+      status === 'connected' ? 'bg-emerald-600 text-white' :
+      status === 'connecting' ? 'bg-amber-400 text-slate-900' :
+      'bg-slate-200 text-slate-700'
+    );
   }
-  const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
-  if (cfg.apiKey && cfg.apiKey.trim()) {
-    const token = cfg.apiKey.trim();
-    if (cfg.providerMode === 'supabase_rest') {
-      headers['apikey'] = token;
-      headers['Authorization'] = `Bearer ${token}`;
-    } else {
-      headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
-      headers['X-API-Key'] = token;
-    }
-  }
-  return headers;
+  updateLanSyncStatusIndicators();
 }
 
-function _resolveCloudEndpointUrl(cfg, action = 'push') {
-  let base = String(cfg.endpointUrl || '').trim();
-  if (!isValidHttpsCloudUrl(base)) return '';
-  if (cfg.providerMode === 'firebase_rtdb') {
-    const clean = base.replace(/\/+$/, '');
-    const storeSlug = encodeURIComponent((cfg.storeId || 'hidayat-store').replace(/[.#$\[\]\/]/g, '_'));
-    let fullUrl = clean.endsWith('.json') ? clean : `${clean}/hidayat_pos/${storeSlug}.json`;
-    if (cfg.apiKey && cfg.apiKey.trim()) {
-      const sep = fullUrl.includes('?') ? '&' : '?';
-      fullUrl += `${sep}auth=${encodeURIComponent(cfg.apiKey.trim())}`;
-    }
-    return fullUrl;
+function _renderQrIntoContainer(containerId, text, hintText = '') {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  const hint = document.getElementById('webrtcQrHint');
+  if (hint && hintText) hint.textContent = hintText;
+  if (!text) {
+    box.innerHTML = '<span class="text-[11px] text-slate-400">QR Token muncul di sini</span>';
+    return;
   }
-  const u = new URL(base);
-  if (cfg.storeId) u.searchParams.set('storeId', cfg.storeId);
-  if (action === 'pull') u.searchParams.set('action', 'pull');
-  return u.toString();
+  if (typeof qrcode === 'function' && text.length <= 1800) {
+    try {
+      const qr = qrcode(0, 'L');
+      qr.addData(text);
+      qr.make();
+      box.innerHTML = qr.createImgTag(3, 4);
+      const img = box.querySelector('img');
+      if (img) img.className = 'w-28 h-28 rounded-lg border border-slate-200 bg-white p-1';
+      return;
+    } catch (e) {}
+  }
+  box.innerHTML = '<div class="text-[10px] text-slate-500 text-center px-1">Token cukup panjang — gunakan tombol <b>Salin Token</b> lalu kirim lewat chat/clipboard lokal.</div>';
 }
 
-async function triggerCloudAutoSyncNow(showFeedback = false, forcePush = false) {
-  const cfg = offlineCloudSyncState.config;
-  if (offlineCloudSyncState.isSyncing) return false;
-
-  const outbox = await idbGetAllOutbox();
-  if (!isValidHttpsCloudUrl(cfg.endpointUrl)) {
-    await updateCloudSyncStatusIndicators();
-    if (showFeedback) {
-      showToast('Mode Offline IndexedDB aktif. Isi URL Endpoint Cloud HTTPS untuk mengaktifkan Cloud Auto-Sync.', 'info');
+function _bindWebRtcDataChannel(dc) {
+  localLanSyncState.webrtcDc = dc;
+  dc.onopen = () => {
+    _setWebRtcStatusUI('connected', 'P2P LAN Terhubung');
+    addLanSyncLog('Koneksi P2P Wi-Fi/LAN (WebRTC DataChannel) berhasil terbuka!', 'success');
+    showToast('Koneksi P2P Wi-Fi/LAN berhasil terhubung!', 'success');
+    sendLanPacket({ type: 'lan_hello' }, { onlyWebRtc: true, skipHub: true });
+    if (localLanSyncState.config.autoSyncEnabled) {
+      setTimeout(() => triggerLanSyncNow(false, true), 500);
     }
-    return false;
-  }
-
-  if (navigator.onLine === false) {
-    await updateCloudSyncStatusIndicators();
-    if (showFeedback) {
-      showToast(`Sedang Offline. ${outbox.length} perubahan aman di IndexedDB dan akan otomatis tersinkron saat online.`, 'warning');
-    }
-    return false;
-  }
-
-  offlineCloudSyncState.isSyncing = true;
-  await updateCloudSyncStatusIndicators();
-
-  try {
-    const url = _resolveCloudEndpointUrl(cfg, 'push');
-    const shouldPush = forcePush === true || forcePush === 'overwrite_cloud' || outbox.length > 0;
-
-    // 1. Pull terlebih dahulu dari Cloud (kecuali saat user sengaja memilih 'Jadikan Sumber Utama / overwrite_cloud')
-    let remotePulled = false;
-    if (forcePush !== 'overwrite_cloud') {
-      try {
-        const pullUrl = _resolveCloudEndpointUrl(cfg, 'pull');
-        const pullCtrl = new AbortController();
-        const pullTimer = setTimeout(() => pullCtrl.abort(), 12000);
-        const pullRes = await fetch(pullUrl, {
-          method: 'GET',
-          headers: cfg.providerMode === 'firebase_rtdb' ? undefined : _buildCloudRequestHeaders(cfg),
-          signal: pullCtrl.signal
-        });
-        clearTimeout(pullTimer);
-        if (pullRes.ok) {
-          const existingRemote = await pullRes.json();
-          const remoteTs = existingRemote && existingRemote.pushedAt ? String(existingRemote.pushedAt) : '';
-          const existingSnap = existingRemote && (existingRemote.snapshot || (existingRemote.products || existingRemote.transactions ? existingRemote : null));
-          const isNewRemote = existingSnap && (!remoteTs || remoteTs !== cfg.lastRemotePushedAt || showFeedback);
-          if (isNewRemote && typeof mergeDatabaseSnapshots === 'function') {
-            await mergeDatabaseSnapshots(existingSnap, { silent: true });
-            cfg.lastRemotePushedAt = remoteTs || new Date().toISOString();
-            remotePulled = true;
-          }
-        }
-      } catch (pullErr) {}
-    }
-
-    // Jika tidak ada perubahan lokal (outbox kosong) dan bukan forcePush, cukup Pull-Only agar tidak menimpa perangkat lain!
-    if (!shouldPush) {
-      cfg.lastSyncAt = new Date().toISOString();
-      await persistCloudSyncConfig();
-      if (remotePulled) {
-        addCloudSyncLog('Pembaruan data terbaru dari Cloud berhasil digabungkan ke IndexedDB.', 'success');
-        if (showFeedback) showToast('Data terbaru dari Cloud berhasil disinkronkan!', 'success');
-      } else if (showFeedback) {
-        showToast('Data lokal sudah sama dengan Cloud.', 'info');
+  };
+  dc.onclose = () => {
+    _setWebRtcStatusUI('disconnected', 'P2P Terputus');
+    addLanSyncLog('Koneksi P2P Wi-Fi/LAN ditutup.', 'info');
+    renderLanPeersList();
+  };
+  dc.onerror = () => {
+    _setWebRtcStatusUI('disconnected', 'Gangguan P2P');
+  };
+  dc.onmessage = (ev) => {
+    try {
+      const frame = JSON.parse(ev.data);
+      if (!frame._wchunk) {
+        handleIncomingLanRawPayload(frame.d, 'webrtc').catch(() => {});
+        return;
       }
-      return true;
-    }
+      const bucket = localLanSyncState.webrtcIncomingChunks[frame.id] || { total: frame.t, parts: new Array(frame.t), got: 0 };
+      if (bucket.parts[frame.i] === undefined) {
+        bucket.parts[frame.i] = frame.d;
+        bucket.got++;
+      }
+      localLanSyncState.webrtcIncomingChunks[frame.id] = bucket;
+      if (bucket.got >= bucket.total) {
+        const fullStr = bucket.parts.join('');
+        delete localLanSyncState.webrtcIncomingChunks[frame.id];
+        handleIncomingLanRawPayload(fullStr, 'webrtc').catch(() => {});
+      }
+    } catch (e) {}
+  };
+}
 
-    // 2. Push snapshot terbaru (hasil gabungan) ke Cloud
-    const snapshot = (typeof collectFullDatabaseSnapshot === 'function')
-      ? await collectFullDatabaseSnapshot()
-      : null;
-
-    const nowPushedAt = new Date().toISOString();
-    const method = (cfg.providerMode === 'firebase_rtdb') ? 'PUT' : 'POST';
-    const bodyPayload = {
-      protocol: 'hidayat-pos-offline-first-v1',
-      storeId: cfg.storeId || 'hidayat-store-utama',
-      deviceId: cfg.deviceId,
-      conflictPolicy: cfg.conflictPolicy || 'smart_merge',
-      pushedAt: nowPushedAt,
-      operations: outbox,
-      snapshot: snapshot
+function _waitForIceGatheringComplete(pc, timeoutMs = 2500) {
+  return new Promise((resolve) => {
+    if (pc.iceGatheringState === 'complete') { resolve(); return; }
+    const timer = setTimeout(resolve, timeoutMs);
+    const check = () => {
+      if (pc.iceGatheringState === 'complete') {
+        clearTimeout(timer);
+        pc.removeEventListener('icegatheringstatechange', check);
+        resolve();
+      }
     };
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
-    const res = await fetch(url, {
-      method,
-      headers: _buildCloudRequestHeaders(cfg),
-      body: JSON.stringify(bodyPayload),
-      signal: controller.signal
-    });
-    clearTimeout(timeoutId);
-
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status} ${res.statusText || ''}`.trim());
-    }
-
-    if (outbox.length > 0) {
-      await idbDeleteOutboxKeys(outbox.map(o => o.opId));
-    }
-
-    cfg.lastSyncAt = nowPushedAt;
-    cfg.lastRemotePushedAt = nowPushedAt;
-    offlineCloudSyncState.backoffMs = 0;
-    await persistCloudSyncConfig();
-    addCloudSyncLog(`Sinkronisasi Cloud berhasil (${outbox.length} perubahan terkirim).`, 'success');
-    if (showFeedback) showToast(`Sinkronisasi Cloud berhasil (${outbox.length} perubahan).`, 'success');
-    return true;
-  } catch (err) {
-    const errMsg = err && err.name === 'AbortError' ? 'Timeout koneksi Cloud (15d)' : (err?.message || 'Gagal menghubungi Cloud');
-    offlineCloudSyncState.backoffMs = Math.min(300000, Math.max(10000, (offlineCloudSyncState.backoffMs || 5000) * 2));
-    for (const item of outbox) {
-      await idbPutOutbox({ ...item, retries: (item.retries || 0) + 1, status: 'retry', lastError: errMsg });
-    }
-    addCloudSyncLog(`Sync tertunda (data aman di IndexedDB): ${errMsg}`, 'error');
-    if (showFeedback) showToast(`Gagal sync Cloud: ${errMsg}. Data tetap aman di IndexedDB.`, 'error');
-    return false;
-  } finally {
-    offlineCloudSyncState.isSyncing = false;
-    await updateCloudSyncStatusIndicators();
-    if (_activeTabId === 'cloudsync') renderCloudSyncTab();
-  }
+    pc.addEventListener('icegatheringstatechange', check);
+  });
 }
 
-async function forcePushFullToCloud() {
-  const ok = await showConfirmModal(
-    'Unggah seluruh database perangkat ini ke Cloud sebagai Sumber Utama? Setelah selesai, klik "Samakan Persis dari Cloud" di perangkat lain agar semua perangkat 100% identik.',
-    'Jadikan Perangkat Ini Sumber Utama'
-  );
-  if (!ok) return;
-  await triggerCloudAutoSyncNow(true, 'overwrite_cloud');
-}
-
-async function forceMirrorFromCloud() {
-  const cfg = offlineCloudSyncState.config;
-  if (!isValidHttpsCloudUrl(cfg.endpointUrl)) {
-    showToast('Masukkan URL Endpoint Cloud HTTPS terlebih dahulu.', 'warning');
+async function createWebRtcLanOffer() {
+  if (typeof RTCPeerConnection === 'undefined') {
+    showToast('Browser tidak mendukung WebRTC P2P LAN.', 'error');
     return;
   }
-  const ok = await showConfirmModal(
-    'Data lokal di perangkat ini akan diganti 100% persis mengikuti data terbaru di Cloud (menghapus selisih & data bawaan). Lanjutkan?',
-    'Samakan Persis dari Cloud'
-  );
-  if (!ok) return;
-
-  offlineCloudSyncState.isSyncing = true;
-  await updateCloudSyncStatusIndicators();
+  disconnectWebRtcLan(true);
   try {
-    const url = _resolveCloudEndpointUrl(cfg, 'pull');
-    const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 15000);
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: cfg.providerMode === 'firebase_rtdb' ? undefined : _buildCloudRequestHeaders(cfg),
-      signal: controller.signal
-    });
-    clearTimeout(t);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const snap = data && (data.snapshot || (data.products || data.transactions ? data : null));
-    if (!snap) throw new Error('Belum ada data snapshot di Cloud. Klik "Jadikan Sumber Utama" dulu di Perangkat 1.');
+    _setWebRtcStatusUI('connecting', 'Membuat Offer...');
+    const pc = new RTCPeerConnection({ iceServers: [] });
+    localLanSyncState.webrtcPc = pc;
+    const dc = pc.createDataChannel('hidayat-pos-lan-sync', { ordered: true });
+    _bindWebRtcDataChannel(dc);
 
-    await replaceAllIndexedDBWithCloudSnapshot(snap);
-    await idbClearOutbox();
-    cfg.lastSyncAt = new Date().toISOString();
-    cfg.lastRemotePushedAt = (data && data.pushedAt) ? String(data.pushedAt) : cfg.lastSyncAt;
-    await persistCloudSyncConfig();
-    addCloudSyncLog('Berhasil menyamakan 100% database lokal persis mengikuti Cloud.', 'success');
-    showToast('Data perangkat ini sekarang 100% identik dengan Cloud!', 'success');
-  } catch (err) {
-    const msg = err && err.name === 'AbortError' ? 'Timeout koneksi Cloud' : (err?.message || 'Gagal menarik data Cloud');
-    addCloudSyncLog(`Gagal samakan dari Cloud: ${msg}`, 'error');
-    showToast(`Gagal samakan dari Cloud: ${msg}`, 'error');
-  } finally {
-    offlineCloudSyncState.isSyncing = false;
-    await updateCloudSyncStatusIndicators();
-    if (_activeTabId === 'cloudsync') renderCloudSyncTab();
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await _waitForIceGatheringComplete(pc, 2200);
+
+    const compact = {
+      t: 'O',
+      r: _normalizeRoomCode(localLanSyncState.config.roomCode),
+      d: localLanSyncState.config.deviceName,
+      s: pc.localDescription.sdp
+    };
+    const token = 'HPOS-P2P|' + btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+    const ta = document.getElementById('webrtcTokenTextarea');
+    if (ta) ta.value = token;
+    _renderQrIntoContainer('webrtcQrContainer', token, 'Scan dari Kasir 2 / HP');
+    _setWebRtcStatusUI('connecting', 'Menunggu Answer...');
+    addLanSyncLog('Kode Offer P2P LAN dibuat. Tempel atau scan di perangkat tujuan.', 'info');
+    showToast('Kode Offer siap! Salin atau scan QR di perangkat kedua.', 'success');
+  } catch (e) {
+    _setWebRtcStatusUI('disconnected', 'Gagal Membuat Offer');
+    showToast('Gagal membuat Offer P2P: ' + (e.message || e), 'error');
   }
 }
 
-async function pullCloudSnapshotNow(showFeedback = false) {
-  const cfg = offlineCloudSyncState.config;
-  if (!isValidHttpsCloudUrl(cfg.endpointUrl)) {
-    if (showFeedback) showToast('Masukkan URL Endpoint Cloud HTTPS terlebih dahulu.', 'warning');
-    return false;
-  }
-  if (navigator.onLine === false) {
-    if (showFeedback) showToast('Perangkat sedang offline. Sambungkan internet untuk menarik data Cloud.', 'warning');
-    return false;
-  }
-  if (offlineCloudSyncState.isSyncing) return false;
-
-  offlineCloudSyncState.isSyncing = true;
-  await updateCloudSyncStatusIndicators();
-  try {
-    const url = _resolveCloudEndpointUrl(cfg, 'pull');
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: _buildCloudRequestHeaders(cfg),
-      signal: controller.signal
-    });
-    clearTimeout(timeoutId);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const snap = data && (data.snapshot || (data.products || data.transactions ? data : null));
-    if (!snap) throw new Error('Format snapshot Cloud tidak dikenali.');
-
-    if (typeof mergeDatabaseSnapshots === 'function') {
-      await mergeDatabaseSnapshots(snap, { silent: false });
-    }
-    if (typeof renderAll === 'function') await renderAll();
-    cfg.lastPullAt = new Date().toISOString();
-    cfg.lastSyncAt = cfg.lastPullAt;
-    await persistCloudSyncConfig();
-    addCloudSyncLog('Berhasil menarik & menggabungkan data dari Cloud ke IndexedDB.', 'success');
-    if (showFeedback) showToast('Data Cloud berhasil digabungkan ke IndexedDB lokal!', 'success');
-    return true;
-  } catch (err) {
-    const msg = err && err.name === 'AbortError' ? 'Timeout koneksi Cloud' : (err?.message || 'Gagal menarik data Cloud');
-    addCloudSyncLog(`Gagal tarik data Cloud: ${msg}`, 'error');
-    if (showFeedback) showToast(`Gagal tarik data Cloud: ${msg}`, 'error');
-    return false;
-  } finally {
-    offlineCloudSyncState.isSyncing = false;
-    await updateCloudSyncStatusIndicators();
-    if (_activeTabId === 'cloudsync') renderCloudSyncTab();
-  }
-}
-
-async function testCloudSyncEndpoint() {
-  const urlInput = document.getElementById('csEndpointUrl')?.value?.trim() || '';
-  if (!isValidHttpsCloudUrl(urlInput)) {
-    showToast('URL tidak valid. Gunakan endpoint Cloud HTTPS publik yang valid.', 'error');
+async function acceptWebRtcLanOfferOrAnswer() {
+  const ta = document.getElementById('webrtcTokenTextarea');
+  const raw = String(ta ? ta.value : '').trim();
+  if (!raw || !raw.startsWith('HPOS-P2P|')) {
+    showToast('Tempelkan kode Token P2P (HPOS-P2P|...) yang valid terlebih dahulu.', 'warning');
     return;
   }
-  await saveCloudSyncConfigFromUI(true);
   try {
-    const cfg = offlineCloudSyncState.config;
-    const url = _resolveCloudEndpointUrl(cfg, 'pull');
-    const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 10000);
-    const res = await fetch(url, { method: 'GET', headers: _buildCloudRequestHeaders(cfg), signal: controller.signal });
-    clearTimeout(t);
-    if (res.ok) {
-      addCloudSyncLog(`Uji koneksi berhasil (HTTP ${res.status}).`, 'success');
-      showToast(`Koneksi Cloud berhasil (HTTP ${res.status})!`, 'success');
+    const payload = JSON.parse(decodeURIComponent(escape(atob(raw.slice('HPOS-P2P|'.length)))));
+    if (payload.r) {
+      localLanSyncState.config.roomCode = _normalizeRoomCode(payload.r);
+      await persistLanSyncConfig();
+      setupLanBroadcastChannel();
+    }
+    if (payload.t === 'O') {
+      disconnectWebRtcLan(true);
+      _setWebRtcStatusUI('connecting', 'Membuat Answer...');
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      localLanSyncState.webrtcPc = pc;
+      pc.ondatachannel = (ev) => _bindWebRtcDataChannel(ev.channel);
+
+      await pc.setRemoteDescription({ type: 'offer', sdp: payload.s });
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await _waitForIceGatheringComplete(pc, 2200);
+
+      const ansCompact = {
+        t: 'A',
+        r: _normalizeRoomCode(localLanSyncState.config.roomCode),
+        d: localLanSyncState.config.deviceName,
+        s: pc.localDescription.sdp
+      };
+      const ansToken = 'HPOS-P2P|' + btoa(unescape(encodeURIComponent(JSON.stringify(ansCompact))));
+      if (ta) ta.value = ansToken;
+      _renderQrIntoContainer('webrtcQrContainer', ansToken, 'Scan balik ke Host');
+      _setWebRtcStatusUI('connecting', 'Kirim Answer ke Host');
+      addLanSyncLog(`Offer dari "${payload.d || 'Host'}" diterima. Kirim balik Kode Answer ke Host.`, 'info');
+      showToast('Kode Answer berhasil dibuat! Salin/scan balik ke Kasir Utama.', 'success');
+    } else if (payload.t === 'A') {
+      if (!localLanSyncState.webrtcPc) {
+        showToast('Buat Kode Offer terlebih dahulu di perangkat ini sebelum memproses Answer.', 'warning');
+        return;
+      }
+      await localLanSyncState.webrtcPc.setRemoteDescription({ type: 'answer', sdp: payload.s });
+      _setWebRtcStatusUI('connecting', 'Menyambungkan P2P...');
+      addLanSyncLog(`Answer dari "${payload.d || 'Perangkat 2'}" diproses. Membuka jalur LAN...`, 'info');
     } else {
-      addCloudSyncLog(`Endpoint merespons HTTP ${res.status}.`, 'warning');
-      showToast(`Endpoint merespons HTTP ${res.status}. Periksa API Key / izin akses.`, 'warning');
+      throw new Error('Format token tidak dikenali.');
     }
   } catch (e) {
-    addCloudSyncLog(`Uji koneksi gagal: ${e.message || 'Jaringan tidak terjangkau'}`, 'error');
-    showToast('Gagal menghubungi endpoint Cloud. Periksa URL & konfigurasi CORS server.', 'error');
+    showToast('Token P2P tidak valid atau kedaluwarsa: ' + (e.message || ''), 'error');
   }
 }
 
-async function saveCloudSyncConfigFromUI(silent = false) {
-  const endpointRaw = document.getElementById('csEndpointUrl')?.value?.trim() || '';
-  if (endpointRaw && !isValidHttpsCloudUrl(endpointRaw)) {
-    showToast('URL Endpoint Cloud harus menggunakan HTTPS publik (bukan localhost/HTTP).', 'error');
+function copyWebRtcToken() {
+  const ta = document.getElementById('webrtcTokenTextarea');
+  const val = ta ? ta.value.trim() : '';
+  if (!val) { showToast('Belum ada kode token untuk disalin.', 'warning'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(() => showToast('Kode token P2P disalin!', 'success')).catch(() => {
+      ta.select(); document.execCommand('copy'); showToast('Kode token P2P disalin!', 'success');
+    });
+  } else {
+    ta.select(); document.execCommand('copy'); showToast('Kode token P2P disalin!', 'success');
+  }
+}
+
+function disconnectWebRtcLan(silent = false) {
+  try { if (localLanSyncState.webrtcDc) localLanSyncState.webrtcDc.close(); } catch (e) {}
+  try { if (localLanSyncState.webrtcPc) localLanSyncState.webrtcPc.close(); } catch (e) {}
+  localLanSyncState.webrtcDc = null;
+  localLanSyncState.webrtcPc = null;
+  localLanSyncState.webrtcIncomingChunks = {};
+  _setWebRtcStatusUI('disconnected', 'Belum Terhubung');
+  if (!silent) {
+    addLanSyncLog('Koneksi P2P Wi-Fi/LAN diputuskan.', 'info');
+    showToast('Koneksi P2P diputuskan.', 'info');
+  }
+}
+
+/* ---------- Layer 3: Optional Local Wi-Fi Router Hub Server ---------- */
+async function pushPacketToLanHub(envelope) {
+  const cfg = localLanSyncState.config;
+  if (!cfg.hubConnected || !cfg.hubAddress) return false;
+  const url = _buildLanHubUrl(cfg.hubAddress, '/api/lan-sync/push');
+  if (!url) return false;
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        roomCode: _normalizeRoomCode(cfg.roomCode),
+        deviceId: cfg.deviceId,
+        deviceName: cfg.deviceName,
+        deviceRole: cfg.deviceRole,
+        envelope
+      }),
+      signal: controller.signal
+    });
+    clearTimeout(t);
+    return res.ok;
+  } catch (e) {
+    clearTimeout(t);
+    return false;
+  }
+}
+
+async function pollLanHubOnce() {
+  const cfg = localLanSyncState.config;
+  if (!cfg.hubConnected || !cfg.hubAddress) return;
+  const room = encodeURIComponent(_normalizeRoomCode(cfg.roomCode));
+  const url = _buildLanHubUrl(cfg.hubAddress, `/api/lan-sync/pull?room=${room}&since=${localLanSyncState.hubLastEventId}&deviceId=${encodeURIComponent(cfg.deviceId)}`);
+  if (!url) return;
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 7000);
+  try {
+    const res = await fetch(url, { method: 'GET', signal: controller.signal });
+    clearTimeout(t);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.peers)) {
+      data.peers.forEach(p => registerLanPeer(p, 'hub'));
+    }
+    if (Array.isArray(data.events)) {
+      for (const ev of data.events) {
+        if (ev.id && ev.id > localLanSyncState.hubLastEventId) localLanSyncState.hubLastEventId = ev.id;
+        if (ev.envelope) await handleIncomingLanRawPayload(ev.envelope, 'hub');
+      }
+    }
+    if (data.latestSnapshot && data.latestSnapshot.senderDeviceId !== cfg.deviceId && !localLanSyncState.config.lastSyncAt) {
+      await handleIncomingLanRawPayload(data.latestSnapshot, 'hub');
+    }
+  } catch (e) {
+    clearTimeout(t);
+  }
+}
+
+async function testLanHubServer() {
+  const addr = (document.getElementById('lanHubAddressInput')?.value || localLanSyncState.config.hubAddress || '').trim();
+  if (!addr) {
+    showToast('Masukkan alamat IP & Port Server Hub LAN terlebih dahulu (contoh: 192.168.1.10:8787).', 'warning');
     return;
   }
-  offlineCloudSyncState.config = {
-    ...offlineCloudSyncState.config,
-    providerMode: document.getElementById('csProviderMode')?.value || 'custom_rest',
-    storeId: (document.getElementById('csStoreId')?.value || 'hidayat-store-utama').trim(),
-    endpointUrl: endpointRaw,
-    apiKey: document.getElementById('csApiKey')?.value?.trim() || '',
-    autoSyncEnabled: !!document.getElementById('csAutoSyncEnabled')?.checked,
-    intervalSec: Math.max(15, parseInt(document.getElementById('csIntervalSec')?.value || '30', 10) || 30),
-    conflictPolicy: document.getElementById('csConflictPolicy')?.value || 'smart_merge'
-  };
-  await persistCloudSyncConfig();
-  restartCloudAutoSyncInterval();
-  await updateCloudSyncStatusIndicators();
-  if (!silent) {
-    addCloudSyncLog('Konfigurasi Offline-First Cloud Auto-Sync disimpan.', 'info');
-    showToast('Konfigurasi Cloud Auto-Sync tersimpan!', 'success');
+  const url = _buildLanHubUrl(addr, '/api/lan-sync/health');
+  const note = document.getElementById('lanHubStatusNote');
+  if (note) note.textContent = 'Menguji koneksi ke Server Hub LAN...';
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(url, { method: 'GET', signal: controller.signal });
+    clearTimeout(t);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const info = await res.json().catch(() => ({}));
+    const msg = `Server Hub LAN aktif (${info.service || 'Hidayat POS LAN Hub'}).`;
+    if (note) note.textContent = msg;
+    addLanSyncLog(msg, 'success');
+    showToast(msg, 'success');
+  } catch (e) {
+    clearTimeout(t);
+    const msg = 'Tidak dapat menjangkau Server Hub LAN. Pastikan script Node.js sudah dijalankan di PC/Router Wi-Fi yang sama.';
+    if (note) note.textContent = msg;
+    showToast(msg, 'warning');
   }
 }
 
-async function clearCloudSyncOutboxConfirm() {
-  const ok = await showConfirmModal('Hapus semua antrean perubahan di Outbox lokal? Data utama di IndexedDB TIDAK akan terhapus.', 'Bersihkan Antrean Sync');
-  if (!ok) return;
-  await idbClearOutbox();
-  addCloudSyncLog('Antrean Outbox lokal dibersihkan manual.', 'info');
-  await updateCloudSyncStatusIndicators();
-  renderCloudSyncTab();
-  showToast('Antrean Outbox berhasil dibersihkan.', 'success');
+async function connectLanHubServer() {
+  const addr = (document.getElementById('lanHubAddressInput')?.value || '').trim();
+  const intervalSec = parseInt(document.getElementById('lanHubIntervalSec')?.value || '10', 10) || 10;
+  if (!addr) {
+    showToast('Masukkan alamat IP & Port Server Hub LAN (contoh: 192.168.1.10:8787).', 'warning');
+    return;
+  }
+  localLanSyncState.config.hubAddress = addr;
+  localLanSyncState.config.hubIntervalSec = intervalSec;
+  localLanSyncState.config.hubConnected = true;
+  await persistLanSyncConfig();
+
+  if (localLanSyncState.hubPollTimer) clearInterval(localLanSyncState.hubPollTimer);
+  localLanSyncState.hubPollTimer = setInterval(() => {
+    if (localLanSyncState.config.hubConnected) pollLanHubOnce();
+  }, Math.max(4000, intervalSec * 1000));
+
+  const note = document.getElementById('lanHubStatusNote');
+  if (note) note.textContent = `Terhubung ke Server Hub LAN (${addr}) • Polling tiap ${intervalSec} detik.`;
+  addLanSyncLog(`Terhubung ke Server Hub LAN: ${addr}`, 'success');
+  showToast(`Mode Server Hub LAN diaktifkan (${addr})`, 'success');
+  updateLanSyncStatusIndicators();
+  await pollLanHubOnce();
+}
+
+function disconnectLanHubServer() {
+  localLanSyncState.config.hubConnected = false;
+  if (localLanSyncState.hubPollTimer) {
+    clearInterval(localLanSyncState.hubPollTimer);
+    localLanSyncState.hubPollTimer = null;
+  }
+  persistLanSyncConfig();
+  const note = document.getElementById('lanHubStatusNote');
+  if (note) note.textContent = 'Status Hub LAN: Terputus.';
+  addLanSyncLog('Koneksi Server Hub LAN diputuskan.', 'info');
+  showToast('Server Hub LAN diputuskan.', 'info');
+  updateLanSyncStatusIndicators();
+}
+
+function downloadLanHubServerScript() {
+  const scriptLines = [
+    '// Hidayat POS - Server Hub Sinkronisasi Jaringan Lokal (LAN / Wi-Fi)',
+    '// Cara jalankan di PC Kasir Utama: node HidayatPOS_LAN_Hub_Server.js',
+    'const http = require("http");',
+    'const os = require("os");',
+    'const PORT = process.env.PORT || 8787;',
+    'const rooms = new Map();',
+    '',
+    'function getRoom(code) {',
+    '  const key = String(code || "TOKO-LAN-01").toUpperCase();',
+    '  if (!rooms.has(key)) rooms.set(key, { seq: 0, events: [], peers: new Map(), latestSnapshot: null });',
+    '  return rooms.get(key);',
+    '}',
+    '',
+    'const server = http.createServer((req, res) => {',
+    '  res.setHeader("Access-Control-Allow-Origin", "*");',
+    '  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");',
+    '  res.setHeader("Access-Control-Allow-Headers", "Content-Type");',
+    '  if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }',
+    '',
+    '  const url = new URL(req.url, "ht" + "tp://0.0.0.0:" + PORT);',
+    '  if (url.pathname === "/api/lan-sync/health") {',
+    '    res.writeHead(200, { "Content-Type": "application/json" });',
+    '    res.end(JSON.stringify({ ok: true, service: "Hidayat POS LAN Hub", time: new Date().toISOString() }));',
+    '    return;',
+    '  }',
+    '  if (url.pathname === "/api/lan-sync/pull" && req.method === "GET") {',
+    '    const room = getRoom(url.searchParams.get("room"));',
+    '    const since = parseInt(url.searchParams.get("since") || "0", 10) || 0;',
+    '    const devId = url.searchParams.get("deviceId") || "";',
+    '    const now = Date.now();',
+    '    const peers = [];',
+    '    for (const [id, p] of room.peers.entries()) {',
+    '      if (now - p.lastSeen < 60000) peers.push(p);',
+    '      else room.peers.delete(id);',
+    '    }',
+    '    const events = room.events.filter(e => e.id > since && e.deviceId !== devId);',
+    '    res.writeHead(200, { "Content-Type": "application/json" });',
+    '    res.end(JSON.stringify({ seq: room.seq, peers, events, latestSnapshot: room.latestSnapshot }));',
+    '    return;',
+    '  }',
+    '  if (url.pathname === "/api/lan-sync/push" && req.method === "POST") {',
+    '    let body = "";',
+    '    req.on("data", chunk => { body += chunk; if (body.length > 25e6) req.destroy(); });',
+    '    req.on("end", () => {',
+    '      try {',
+    '        const data = JSON.parse(body || "{}");',
+    '        const room = getRoom(data.roomCode);',
+    '        if (data.deviceId) {',
+    '          room.peers.set(data.deviceId, { deviceId: data.deviceId, deviceName: data.deviceName || "Kasir", deviceRole: data.deviceRole || "cashier", lastSeen: Date.now() });',
+    '        }',
+    '        room.seq++;',
+    '        const ev = { id: room.seq, deviceId: data.deviceId || "", envelope: data.envelope };',
+    '        room.events.push(ev);',
+    '        if (room.events.length > 150) room.events.shift();',
+    '        if (data.envelope && data.envelope.type === "lan_snapshot") room.latestSnapshot = data.envelope;',
+    '        res.writeHead(200, { "Content-Type": "application/json" });',
+    '        res.end(JSON.stringify({ ok: true, id: room.seq }));',
+    '      } catch (err) {',
+    '        res.writeHead(400, { "Content-Type": "application/json" });',
+    '        res.end(JSON.stringify({ ok: false, error: err.message }));',
+    '      }',
+    '    });',
+    '    return;',
+    '  }',
+    '  res.writeHead(404); res.end("Not Found");',
+    '});',
+    '',
+    'server.listen(PORT, "0.0.0.0", () => {',
+    '  console.log("=== Hidayat POS LAN Hub Aktif di Port " + PORT + " ===");',
+    '  const nets = os.networkInterfaces();',
+    '  for (const name of Object.keys(nets)) {',
+    '    for (const net of nets[name]) {',
+    '      if (net.family === "IPv4" && !net.internal) console.log("Alamat LAN Wi-Fi: " + net.address + ":" + PORT);',
+    '    }',
+    '  }',
+    '});'
+  ];
+  const blob = new Blob([scriptLines.join('\n')], { type: 'text/javascript;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'HidayatPOS_LAN_Hub_Server.js';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  addLanSyncLog('Script HidayatPOS_LAN_Hub_Server.js berhasil diunduh.', 'success');
+  showToast('Script Server Hub LAN berhasil diunduh! Jalankan dengan: node HidayatPOS_LAN_Hub_Server.js', 'success');
+}
+
+/* ---------- Core Sync Actions (Push, Pull/Mirror, Ping, Remote Barcode, QR Pairing) ---------- */
+async function triggerLanSyncNow(showFeedback = false, forceFullSnapshot = false) {
+  if (localLanSyncState.isSyncing) return;
+  localLanSyncState.isSyncing = true;
+  const pill = document.getElementById('lanEngineStatePill');
+  if (pill) { pill.textContent = 'Menyinkronkan...'; pill.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black'; }
+
+  try {
+    const outbox = await idbGetAllOutbox();
+    if (forceFullSnapshot || outbox.length > 0) {
+      const snap = (typeof collectFullDatabaseSnapshot === 'function')
+        ? await collectFullDatabaseSnapshot(true)
+        : null;
+      if (snap) {
+        const sent = sendLanPacket({
+          type: 'lan_snapshot',
+          forceMirror: false,
+          snapshot: snap
+        });
+        if (outbox.length > 0 && sent > 0) {
+          await idbDeleteOutboxKeys(outbox.map(o => o.opId));
+        }
+        localLanSyncState.config.lastSyncAt = new Date().toISOString();
+        await persistLanSyncConfig();
+        addLanSyncLog(`Sinkronisasi LAN dikirim (${outbox.length} antrean diselesaikan).`, 'success');
+        if (showFeedback) showToast('Data berhasil disinkronkan ke jaringan lokal!', 'success');
+      }
+    } else {
+      pingLanPeersNow(true);
+      if (showFeedback) showToast('Semua data sudah sinkron. Sinyal cek perangkat LAN dikirim.', 'info');
+    }
+    if (localLanSyncState.config.hubConnected) {
+      await pollLanHubOnce();
+    }
+  } catch (e) {
+    addLanSyncLog('Gagal menyinkronkan ke jaringan lokal: ' + (e.message || e), 'error');
+    if (showFeedback) showToast('Gagal sinkronisasi LAN: ' + (e.message || ''), 'error');
+  } finally {
+    localLanSyncState.isSyncing = false;
+    if (pill) { pill.textContent = 'Siap'; pill.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black'; }
+    updateLanSyncStatusIndicators();
+    if (document.getElementById('tab-lansync') && !document.getElementById('tab-lansync').classList.contains('hidden')) {
+      renderLanSyncTab();
+    }
+  }
+}
+
+async function forcePushFullToLan() {
+  if (typeof showConfirmModal === 'function') {
+    showConfirmModal(
+      'Kirim Semua Data Sebagai Induk (LAN)?',
+      'Seluruh database produk, transaksi, stok, dan pengaturan dari perangkat ini akan dikirim ke semua perangkat yang terhubung di jaringan lokal.',
+      async () => {
+        const snap = await collectFullDatabaseSnapshot(true);
+        sendLanPacket({ type: 'lan_snapshot', forceMirror: true, snapshot: snap });
+        await idbClearOutbox();
+        localLanSyncState.config.lastSyncAt = new Date().toISOString();
+        await persistLanSyncConfig();
+        addLanSyncLog('Snapshot penuh (Mode Induk) dikirim ke seluruh jaringan lokal.', 'success');
+        showToast('Seluruh data berhasil dikirim ke perangkat LAN!', 'success');
+        renderLanSyncTab();
+      }
+    );
+  } else {
+    await triggerLanSyncNow(true, true);
+  }
+}
+
+async function forceMirrorFromLan() {
+  const execPull = () => {
+    sendLanPacket({ type: 'lan_request_snapshot', forceMirror: true });
+    addLanSyncLog('Meminta salinan database penuh dari Kasir Induk di jaringan lokal...', 'info');
+    showToast('Permintaan sinkronisasi penuh dikirim ke Kasir Induk di LAN.', 'info');
+  };
+  if (typeof showConfirmModal === 'function') {
+    showConfirmModal(
+      'Samakan Persis dari Kasir Induk?',
+      'Permintaan akan dikirim ke perangkat Induk yang terhubung di LAN untuk menyamakan 100% data perangkat ini.',
+      execPull
+    );
+  } else {
+    execPull();
+  }
+}
+
+function pingLanPeersNow(silent = false) {
+  setupLanBroadcastChannel();
+  sendLanPacket({ type: 'lan_ping' });
+  if (localLanSyncState.config.hubConnected) pollLanHubOnce();
+  if (!silent) {
+    addLanSyncLog(`Memindai perangkat aktif pada grup LAN "${localLanSyncState.config.roomCode}"...`, 'info');
+    showToast(`Sinyal pencarian dikirim ke grup LAN ${localLanSyncState.config.roomCode}`, 'info');
+  }
+  setTimeout(() => {
+    updateLanSyncStatusIndicators();
+    renderLanPeersList();
+  }, 600);
+}
+
+function sendRemoteBarcodeToLanCashier() {
+  const inp = document.getElementById('lanRemoteBarcodeInput');
+  const code = String(inp ? inp.value : '').trim();
+  if (!code) {
+    showToast('Masukkan atau scan barcode terlebih dahulu.', 'warning');
+    return;
+  }
+  sendLanPacket({ type: 'lan_remote_barcode', barcode: code });
+  addLanSyncLog(`Barcode "${code}" dikirim ke Kasir Utama via LAN.`, 'success');
+  showToast(`Barcode "${code}" dikirim ke Kasir Utama!`, 'success');
+  if (inp) inp.value = '';
+}
+
+async function handleScannedLanPairingCode(code) {
+  const clean = String(code || '').trim();
+  if (!clean) return;
+  let room = '';
+  let hubAddr = '';
+  if (clean.startsWith('ALADINPAY-LAN|') || clean.startsWith('HIDAYAT-LAN|')) {
+    const parts = clean.split('|');
+    parts.forEach(p => {
+      if (p.startsWith('ROOM:')) room = p.slice(5);
+      if (p.startsWith('HUB:')) hubAddr = p.slice(4);
+    });
+  } else if (clean.includes('lanRoom=')) {
+    try {
+      const u = new URL(clean);
+      room = u.searchParams.get('lanRoom') || '';
+      hubAddr = u.searchParams.get('lanHub') || '';
+    } catch (e) {}
+  } else if (clean.startsWith('HPOS-P2P|')) {
+    switchTab('lansync');
+    switchLanModePanel('p2p');
+    const ta = document.getElementById('webrtcTokenTextarea');
+    if (ta) ta.value = clean;
+    await acceptWebRtcLanOfferOrAnswer();
+    return;
+  }
+  if (room) {
+    localLanSyncState.config.roomCode = _normalizeRoomCode(room);
+    if (hubAddr) localLanSyncState.config.hubAddress = hubAddr;
+    await persistLanSyncConfig();
+    setupLanBroadcastChannel();
+    switchTab('lansync');
+    renderLanSyncTab();
+    pingLanPeersNow(true);
+    addLanSyncLog(`Bergabung ke Grup LAN "${localLanSyncState.config.roomCode}" melalui QR Pairing.`, 'success');
+    showToast(`Berhasil bergabung ke Grup LAN: ${localLanSyncState.config.roomCode}`, 'success');
+  } else {
+    showToast('QR Pairing LAN tidak valid.', 'warning');
+  }
+}
+
+function showLanRoomPairingQr() {
+  const cfg = localLanSyncState.config;
+  const codeStr = `HIDAYAT-LAN|ROOM:${_normalizeRoomCode(cfg.roomCode)}` + (cfg.hubAddress ? `|HUB:${cfg.hubAddress}` : '');
+  switchLanModePanel('p2p');
+  _renderQrIntoContainer('webrtcQrContainer', codeStr, `QR Grup: ${cfg.roomCode}`);
+  showToast(`QR Grup LAN "${cfg.roomCode}" ditampilkan. Scan dari perangkat lain.`, 'info');
+}
+
+/* ---------- UI Controls, Config Saving & Snapshot Backup ---------- */
+function switchLanModePanel(mode) {
+  document.querySelectorAll('.lan-mode-panel').forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById('lanModePanel-' + mode);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('.lan-mode-btn').forEach(btn => {
+    btn.classList.remove('bg-white', 'text-emerald-700', 'shadow-xs', 'font-extrabold');
+    btn.classList.add('text-slate-600', 'font-bold');
+  });
+  const activeBtn = document.getElementById('lanModeBtn-' + mode);
+  if (activeBtn) {
+    activeBtn.classList.add('bg-white', 'text-emerald-700', 'shadow-xs', 'font-extrabold');
+    activeBtn.classList.remove('text-slate-600', 'font-bold');
+  }
+}
+
+async function saveLanSyncConfigFromUI(silent = false) {
+  const cfg = localLanSyncState.config;
+  cfg.deviceName = (document.getElementById('lanDeviceName')?.value || 'Kasir Utama').trim() || 'Kasir Utama';
+  cfg.deviceRole = document.getElementById('lanDeviceRole')?.value || 'host';
+  cfg.roomCode = _normalizeRoomCode(document.getElementById('lanRoomCode')?.value || 'TOKO-LAN-01');
+  cfg.conflictPolicy = document.getElementById('lanConflictPolicy')?.value || 'smart_merge';
+  cfg.autoSyncEnabled = Boolean(document.getElementById('lanAutoSyncEnabled')?.checked);
+  await persistLanSyncConfig();
+  setupLanBroadcastChannel();
+  pingLanPeersNow(true);
+  updateLanSyncStatusIndicators();
+  renderLanSyncTab();
+  if (!silent) {
+    addLanSyncLog(`Pengaturan LAN disimpan (Perangkat: ${cfg.deviceName}, Grup: ${cfg.roomCode}).`, 'success');
+    showToast('Pengaturan Sinkronisasi LAN disimpan!', 'success');
+  }
+}
+
+async function clearLanSyncOutboxConfirm() {
+  const doClear = async () => {
+    await idbClearOutbox();
+    addLanSyncLog('Antrean perubahan lokal (Outbox) dibersihkan.', 'info');
+    showToast('Antrean Outbox lokal berhasil dibersihkan.', 'success');
+    updateLanSyncStatusIndicators();
+    renderLanSyncTab();
+  };
+  if (typeof showConfirmModal === 'function') {
+    showConfirmModal('Bersihkan Antrean Outbox?', 'Hapus semua daftar antrean tertunda di IndexedDB lokal? Data utama produk dan transaksi tetap aman.', doClear);
+  } else {
+    await doClear();
+  }
 }
 
 async function exportOfflineSyncSnapshotFile() {
@@ -17641,14 +18341,14 @@ async function exportOfflineSyncSnapshotFile() {
       return;
     }
     const snap = await collectFullDatabaseSnapshot();
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), deviceId: offlineCloudSyncState.config.deviceId, snapshot: snap }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), deviceId: localLanSyncState.config.deviceId, snapshot: snap }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hidayat-pos-snapshot-${new Date().toISOString().slice(0,10)}.json`;
+    a.download = `hidayat-pos-lan-snapshot-${new Date().toISOString().slice(0,10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    addCloudSyncLog('Snapshot database IndexedDB diekspor ke file JSON.', 'success');
+    addLanSyncLog('Snapshot database IndexedDB diekspor ke file JSON.', 'success');
     showToast('File Snapshot JSON berhasil diunduh!', 'success');
   } catch (e) {
     showToast('Gagal mengekspor snapshot JSON.', 'error');
@@ -17667,9 +18367,9 @@ async function importOfflineSyncSnapshotFile(event) {
       await mergeDatabaseSnapshots(snap, { silent: false });
     }
     if (typeof renderAll === 'function') await renderAll();
-    addCloudSyncLog(`Snapshot JSON "${file.name}" berhasil digabungkan ke IndexedDB.`, 'success');
+    addLanSyncLog(`Snapshot JSON "${file.name}" berhasil digabungkan ke IndexedDB.`, 'success');
     showToast('Data Snapshot JSON berhasil digabungkan ke IndexedDB!', 'success');
-    renderCloudSyncTab();
+    renderLanSyncTab();
   } catch (e) {
     showToast('Gagal mengimpor file Snapshot JSON: ' + (e.message || 'Format salah'), 'error');
   } finally {
@@ -17677,146 +18377,151 @@ async function importOfflineSyncSnapshotFile(event) {
   }
 }
 
-function renderCloudSyncLogsOnly() {
-  const body = document.getElementById('csActivityLogBody');
-  if (!body) return;
-  if (!offlineCloudSyncState.logs.length) {
-    body.innerHTML = '<tr><td colspan="2" class="p-4 text-center text-slate-400">Belum ada aktivitas sinkronisasi.</td></tr>';
+function renderLanPeersList() {
+  const box = document.getElementById('lanPeersListContainer');
+  if (!box) return;
+  const peers = getActiveLanPeers();
+  if (!peers.length) {
+    box.innerHTML = `<div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+      Belum ada perangkat lain terdeteksi.<br>Buka tab lain di browser ini atau hubungkan lewat P2P Wi-Fi / Hub LAN.
+    </div>`;
     return;
   }
-  body.innerHTML = offlineCloudSyncState.logs.slice(0, 25).map(log => {
-    const color = log.level === 'error' ? 'text-rose-600' : (log.level === 'success' ? 'text-emerald-700' : 'text-slate-700');
-    return `<tr>
-      <td class="p-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(log.time)}</td>
-      <td class="p-2 text-xs font-semibold ${color}">${escapeHtml(log.message)}</td>
-    </tr>`;
+  box.innerHTML = peers.map(p => {
+    const badgeColor = p.transport === 'webrtc' ? 'bg-emerald-100 text-emerald-800' : (p.transport === 'hub' ? 'bg-indigo-100 text-indigo-800' : 'bg-teal-100 text-teal-800');
+    const transportLabel = p.transport === 'webrtc' ? 'P2P Wi-Fi' : (p.transport === 'hub' ? 'Hub LAN' : 'Tab Lokal');
+    return `
+      <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(p.deviceName)}</div>
+          <div class="text-[10px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+            <span>${escapeHtml(_getRoleLabel(p.deviceRole))}</span>
+            <span>•</span>
+            <span class="font-mono">${escapeHtml(p.deviceId)}</span>
+          </div>
+        </div>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-black flex-shrink-0 ${badgeColor}">${transportLabel}</span>
+      </div>`;
   }).join('');
 }
 
-async function updateCloudSyncStatusIndicators() {
-  const online = navigator.onLine !== false;
-  const cfg = offlineCloudSyncState.config;
-  const hasCloud = isValidHttpsCloudUrl(cfg.endpointUrl);
+function renderLanSyncLogsOnly() {
+  const body = document.getElementById('lanActivityLogBody');
+  if (!body) return;
+  if (!localLanSyncState.logs.length) {
+    body.innerHTML = '<tr><td colspan="2" class="p-4 text-center text-slate-400">Belum ada aktivitas sinkronisasi LAN.</td></tr>';
+    return;
+  }
+  body.innerHTML = localLanSyncState.logs.map(l => {
+    const color = l.level === 'error' ? 'text-rose-600' : (l.level === 'success' ? 'text-emerald-700' : (l.level === 'warning' ? 'text-amber-700' : 'text-slate-700'));
+    return `<tr><td class="p-2 text-[11px] font-mono text-slate-500 whitespace-nowrap">${escapeHtml(l.time)}</td><td class="p-2 text-[11px] font-semibold ${color}">${escapeHtml(l.message)}</td></tr>`;
+  }).join('');
+}
+
+async function updateLanSyncStatusIndicators() {
+  const cfg = localLanSyncState.config;
   const outbox = await idbGetAllOutbox();
   const pending = outbox.length;
+  const peers = getActiveLanPeers();
+  const p2pOpen = Boolean(localLanSyncState.webrtcDc && localLanSyncState.webrtcDc.readyState === 'open');
+  const hubOn = Boolean(cfg.hubConnected);
 
-  // Header pill
-  const hIcon = document.getElementById('headerCloudSyncIcon');
-  const hLabel = document.getElementById('headerCloudSyncLabel');
-  const hBadge = document.getElementById('headerCloudSyncQueueBadge');
-  if (hBadge) hBadge.innerText = String(pending);
-  if (hIcon) {
-    hIcon.className = offlineCloudSyncState.isSyncing
-      ? 'fa-solid fa-arrows-rotate fa-spin text-amber-300'
-      : (!online ? 'fa-solid fa-cloud-slash text-amber-300' : (hasCloud ? 'fa-solid fa-cloud-arrow-up text-emerald-300' : 'fa-solid fa-database text-cyan-300'));
-  }
-  if (hLabel) {
-    hLabel.innerText = offlineCloudSyncState.isSyncing
-      ? 'Syncing...'
-      : (!online ? 'Offline' : (hasCloud ? (pending > 0 ? 'Cloud Queue' : 'Cloud Sync') : 'IndexedDB'));
-  }
+  const statusShort = p2pOpen ? 'P2P LAN' : (hubOn ? 'Hub LAN' : (peers.length > 0 ? `${peers.length} Peer LAN` : 'Sync LAN'));
 
-  // Sidebar badge
-  const navBadge = document.getElementById('navCloudSyncBadge');
+  const hLabel = document.getElementById('headerLanSyncLabel');
+  const hBadge = document.getElementById('headerLanSyncQueueBadge');
+  if (hLabel) hLabel.textContent = statusShort;
+  if (hBadge) hBadge.textContent = String(pending);
+
+  const navBadge = document.getElementById('navLanSyncBadge');
   if (navBadge) {
-    navBadge.innerText = pending > 0 ? String(pending) : (hasCloud ? 'Cloud' : 'Lokal');
-    navBadge.className = pending > 0
-      ? 'ml-auto bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full'
-      : 'ml-auto bg-emerald-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full';
+    navBadge.textContent = p2pOpen ? 'P2P Aktif' : (hubOn ? 'Hub Aktif' : (peers.length > 0 ? `${peers.length} Aktif` : 'LAN'));
   }
 
-  // History status bar
-  const histStatus = document.getElementById('historyCloudSyncStatusText');
-  const histSub = document.getElementById('historyCloudSyncSubText');
-  const histDot = document.getElementById('historyCloudSyncDot');
+  const histStatus = document.getElementById('historyLanSyncStatusText');
+  const histSub = document.getElementById('historyLanSyncSubText');
+  const histDot = document.getElementById('historyLanSyncDot');
   if (histStatus) {
-    histStatus.innerText = !online
-      ? 'Mode Offline Aktif (IndexedDB)'
-      : (hasCloud ? 'Offline-First + Cloud Auto-Sync Aktif' : 'Offline-First Aktif (IndexedDB Lokal)');
+    histStatus.textContent = p2pOpen
+      ? 'P2P Wi-Fi / LAN Terhubung'
+      : (hubOn ? `Server Hub LAN Aktif (${cfg.hubAddress})` : 'Jaringan Lokal (LAN / Wi-Fi) Siap');
   }
-  if (histSub) histSub.innerText = `Antrean Outbox: ${pending}`;
-  if (histDot) histDot.className = `w-2.5 h-2.5 rounded-full flex-shrink-0 ${!online ? 'bg-amber-500' : 'bg-emerald-500'}`;
+  if (histSub) histSub.textContent = `Perangkat: ${peers.length} • Antrean: ${pending}`;
+  if (histDot) {
+    histDot.className = 'w-2.5 h-2.5 rounded-full flex-shrink-0 ' + ((p2pOpen || hubOn || peers.length > 0) ? 'bg-emerald-500 animate-pulse' : 'bg-teal-500');
+  }
 }
 
-async function renderCloudSyncTab() {
-  const cfg = offlineCloudSyncState.config;
-  const online = navigator.onLine !== false;
-  const hasCloud = isValidHttpsCloudUrl(cfg.endpointUrl);
+async function renderLanSyncTab() {
+  const cfg = localLanSyncState.config;
   const outbox = await idbGetAllOutbox();
+  const peers = getActiveLanPeers();
+  const p2pOpen = Boolean(localLanSyncState.webrtcDc && localLanSyncState.webrtcDc.readyState === 'open');
+  const hubOn = Boolean(cfg.hubConnected);
 
-  // Fill form inputs
-  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  setVal('csProviderMode', cfg.providerMode || 'custom_rest');
-  setVal('csStoreId', cfg.storeId || 'hidayat-store-utama');
-  setVal('csEndpointUrl', cfg.endpointUrl || '');
-  setVal('csApiKey', cfg.apiKey || '');
-  setVal('csIntervalSec', String(cfg.intervalSec || 30));
-  setVal('csConflictPolicy', cfg.conflictPolicy || 'smart_merge');
-  const chk = document.getElementById('csAutoSyncEnabled');
-  if (chk) chk.checked = !!cfg.autoSyncEnabled;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+  setVal('lanDeviceName', cfg.deviceName || 'Kasir Utama');
+  setVal('lanDeviceRole', cfg.deviceRole || 'host');
+  setVal('lanRoomCode', cfg.roomCode || 'TOKO-LAN-01');
+  setVal('lanConflictPolicy', cfg.conflictPolicy || 'smart_merge');
+  setVal('lanHubAddressInput', cfg.hubAddress || '');
+  setVal('lanHubIntervalSec', String(cfg.hubIntervalSec || 10));
 
-  // KPIs
-  const heroBadge = document.getElementById('cloudSyncHeroConnBadge');
-  if (heroBadge) heroBadge.innerText = online ? 'Online' : 'Offline (Lokal)';
-  const kpiConn = document.getElementById('csKpiConnStatus');
-  if (kpiConn) kpiConn.innerText = online ? 'Online' : 'Offline';
-  const kpiMode = document.getElementById('csKpiModeSub');
-  if (kpiMode) kpiMode.innerText = hasCloud ? `Cloud: ${cfg.providerMode}` : 'Mode: Lokal (IndexedDB)';
+  const chk = document.getElementById('lanAutoSyncEnabled');
+  if (chk) chk.checked = Boolean(cfg.autoSyncEnabled);
 
+  const heroBadge = document.getElementById('lanSyncHeroConnBadge');
+  if (heroBadge) {
+    heroBadge.textContent = p2pOpen ? 'P2P Wi-Fi Terhubung' : (hubOn ? 'Hub LAN Terhubung' : (peers.length > 0 ? `${peers.length} Perangkat Aktif` : 'Siap di Wi-Fi / LAN'));
+  }
+
+  const kpiConn = document.getElementById('lanKpiConnStatus');
+  const kpiModeSub = document.getElementById('lanKpiModeSub');
+  if (kpiConn) kpiConn.textContent = p2pOpen ? 'P2P Wi-Fi Aktif' : (hubOn ? 'Hub LAN Aktif' : 'Channel Lokal Aktif');
+  if (kpiModeSub) kpiModeSub.textContent = `Grup: ${cfg.roomCode}`;
+
+  const kpiPeer = document.getElementById('lanKpiPeerCount');
+  const kpiPeerSub = document.getElementById('lanKpiPeerSub');
+  if (kpiPeer) kpiPeer.textContent = `${peers.length} Perangkat`;
+  if (kpiPeerSub) kpiPeerSub.textContent = `Peran: ${_getRoleLabel(cfg.deviceRole)}`;
+
+  const kpiPending = document.getElementById('lanKpiPendingCount');
+  const kpiBreakdown = document.getElementById('lanKpiLocalBreakdown');
+  if (kpiPending) kpiPending.textContent = `${outbox.length} Antrean`;
   try {
-    const [prods, trxs, custs, debts] = await Promise.all([
-      getAll('products'), getAll('transactions'), getAll('customers'), getAll('debts')
-    ]);
-    const totalRec = prods.length + trxs.length + custs.length + debts.length;
-    const recEl = document.getElementById('csKpiLocalRecords');
-    if (recEl) recEl.innerText = `${totalRec.toLocaleString('id-ID')} Data`;
-    const brEl = document.getElementById('csKpiLocalBreakdown');
-    if (brEl) brEl.innerText = `Produk: ${prods.length} • Transaksi: ${trxs.length}`;
+    const prods = await getAll('products');
+    const trxs = await getAll('transactions');
+    if (kpiBreakdown) kpiBreakdown.textContent = `Produk: ${(prods || []).length} • Transaksi: ${(trxs || []).length}`;
   } catch (e) {}
 
-  const pEl = document.getElementById('csKpiPendingCount');
-  if (pEl) pEl.innerText = `${outbox.length} Antrean`;
-  const lastEl = document.getElementById('csKpiLastSync');
-  if (lastEl) lastEl.innerText = cfg.lastSyncAt ? new Date(cfg.lastSyncAt).toLocaleString('id-ID') : 'Belum Pernah';
-  const devEl = document.getElementById('csKpiDeviceId');
-  if (devEl) devEl.innerText = `ID: ${cfg.deviceId}`;
-  const statePill = document.getElementById('csEngineStatePill');
-  if (statePill) statePill.innerText = offlineCloudSyncState.isSyncing ? 'Menyinkronkan...' : (online ? 'Siap' : 'Offline');
+  const lastEl = document.getElementById('lanKpiLastSync');
+  const devEl = document.getElementById('lanKpiDeviceId');
+  if (lastEl) lastEl.textContent = cfg.lastSyncAt ? new Date(cfg.lastSyncAt).toLocaleString('id-ID') : 'Belum Pernah';
+  if (devEl) devEl.textContent = `ID: ${cfg.deviceId}`;
 
-  // Outbox table
-  const tbody = document.getElementById('csOutboxTableBody');
+  const tbody = document.getElementById('lanOutboxTableBody');
   if (tbody) {
     if (!outbox.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Semua data lokal sudah tersinkron / tidak ada antrean tertunda.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Tidak ada antrean tertunda.</td></tr>';
     } else {
-      tbody.innerHTML = outbox.slice(0, 50).map(item => `
+      tbody.innerHTML = outbox.slice(-40).reverse().map(o => `
         <tr>
-          <td class="p-2.5 font-bold text-slate-700">${escapeHtml(item.storeName)}</td>
-          <td class="p-2.5 uppercase font-mono text-[11px] ${item.opType === 'delete' ? 'text-rose-600' : 'text-emerald-700'}">${escapeHtml(item.opType)}</td>
-          <td class="p-2.5 text-[11px] text-slate-500 whitespace-nowrap">${new Date(item.updatedAt).toLocaleTimeString('id-ID')}</td>
-          <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'retry' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${item.status === 'retry' ? 'Retry (' + item.retries + ')' : 'Pending'}</span></td>
-        </tr>
-      `).join('');
+          <td class="p-2 font-bold text-slate-700">${escapeHtml(o.storeName)}</td>
+          <td class="p-2 font-mono text-[11px] uppercase text-indigo-700">${escapeHtml(o.opType)}</td>
+          <td class="p-2 text-[11px] text-slate-500">${o.createdAt ? new Date(o.createdAt).toLocaleTimeString('id-ID') : '-'}</td>
+          <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Menunggu</span></td>
+        </tr>`).join('');
     }
   }
-  renderCloudSyncLogsOnly();
+
+  renderLanPeersList();
+  renderLanSyncLogsOnly();
+  updateLanSyncStatusIndicators();
 }
 
-function restartCloudAutoSyncInterval() {
-  if (offlineCloudSyncState.intervalTimer) {
-    clearInterval(offlineCloudSyncState.intervalTimer);
-    offlineCloudSyncState.intervalTimer = null;
-  }
-  const cfg = offlineCloudSyncState.config;
-  if (!cfg.autoSyncEnabled || !isValidHttpsCloudUrl(cfg.endpointUrl)) return;
-  const ms = Math.max(15000, (cfg.intervalSec || 30) * 1000);
-  offlineCloudSyncState.intervalTimer = setInterval(() => {
-    if (navigator.onLine !== false && !offlineCloudSyncState.isSyncing) {
-      triggerCloudAutoSyncNow(false);
-    }
-  }, ms);
-}
-
+// Compatibility aliases agar pemanggil lama tetap aman
+const triggerCloudAutoSyncNow = triggerLanSyncNow;
+const renderCloudSyncTab = renderLanSyncTab;
 
 function toggleProdUtilityDropdown(e) {
   if (e && e.stopPropagation) e.stopPropagation();
@@ -18027,29 +18732,39 @@ async function submitPosQuickRestock() {
   showToast(`Stok "${updatedProd.name}" ditambah +${totalAddBase.toLocaleString('id-ID')} ${updatedProd.baseUnit || 'Pcs'} (Total: ${stockAfter.toLocaleString('id-ID')})`, 'success');
 }
 
-async function initOfflineFirstCloudSync() {
-  await loadCloudSyncConfig();
-  await updateCloudSyncStatusIndicators();
-  restartCloudAutoSyncInterval();
+async function initLocalLanSync() {
+  await loadLanSyncConfig();
+  setupLanBroadcastChannel();
+  await updateLanSyncStatusIndicators();
 
-  window.addEventListener('online', () => {
-    addCloudSyncLog('Koneksi internet kembali online. Memeriksa antrean Outbox...', 'info');
-    updateCloudSyncStatusIndicators();
-    if (offlineCloudSyncState.config.autoSyncEnabled && isValidHttpsCloudUrl(offlineCloudSyncState.config.endpointUrl)) {
-      setTimeout(() => triggerCloudAutoSyncNow(false), 1200);
+  window.addEventListener('storage', (ev) => {
+    const expectedKey = 'hidayat_pos_lan_bus_' + _normalizeRoomCode(localLanSyncState.config.roomCode);
+    if (ev.key === expectedKey && ev.newValue) {
+      handleIncomingLanRawPayload(ev.newValue, 'broadcast').catch(() => {});
     }
   });
-  window.addEventListener('offline', () => {
-    addCloudSyncLog('Perangkat beralih ke Mode Offline. Semua data tetap disimpan di IndexedDB.', 'info');
-    updateCloudSyncStatusIndicators();
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && navigator.onLine !== false) {
-      if (offlineCloudSyncState.config.autoSyncEnabled && isValidHttpsCloudUrl(offlineCloudSyncState.config.endpointUrl)) {
-        triggerCloudAutoSyncNow(false);
-      }
+
+  if (localLanSyncState.heartbeatTimer) clearInterval(localLanSyncState.heartbeatTimer);
+  localLanSyncState.heartbeatTimer = setInterval(() => {
+    sendLanPacket({ type: 'lan_hello' }, { skipHub: true });
+    getActiveLanPeers();
+    updateLanSyncStatusIndicators();
+  }, 15000);
+
+  setTimeout(() => {
+    sendLanPacket({ type: 'lan_hello' }, { skipHub: true });
+  }, 800);
+
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const qrRoom = params.get('lanRoom');
+    if (qrRoom) {
+      localLanSyncState.config.roomCode = _normalizeRoomCode(qrRoom);
+      await persistLanSyncConfig();
+      setupLanBroadcastChannel();
+      addLanSyncLog(`Terhubung otomatis ke Grup LAN "${localLanSyncState.config.roomCode}" dari tautan QR.`, 'success');
     }
-  });
+  } catch (e) {}
 }
 
 
